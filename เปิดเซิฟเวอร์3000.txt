@@ -1,0 +1,2 @@
+npm install express socket.io cors multer
+node server.js

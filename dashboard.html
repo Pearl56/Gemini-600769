@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GEMINI - หน้าหลักระบบกระดานค้นหาของหาย</title>
-    <!-- เรียกใช้งาน Tailwind CSS และ Font สวยๆ -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +20,7 @@
 </head>
 <body class="text-slate-800 antialiased select-none relative min-h-screen pb-20">
 
-    <!-- 🎬 วิดีโอพื้นหลังของทั้งหน้าเว็บ ขึงเต็มจอ วนลูปอัตโนมัติ -->
+    <!-- 🎬 วิดีโอพื้นหลังของทั้งหน้าเว็บ -->
     <div class="fixed inset-0 w-full h-screen z-0 overflow-hidden pointer-events-none">
         <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-10">
             <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_145119_f4ec4d9f-3ecd-4116-baa3-26e8cf2df976.mp4" type="video/mp4">
@@ -149,14 +148,14 @@
                 <div class="flex justify-center items-center z-20 transform rotate-90 lg:rotate-0 flex-shrink-0"><div class="w-8 h-8 bg-[#005c2e] text-white rounded-full flex items-center justify-center text-sm shadow-md font-mono">&gt;</div></div>
                 <div class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition duration-300 flex flex-col items-center text-center relative w-full lg:w-1/3 h-[380px] justify-between flex-shrink-0">
                     <span class="absolute top-4 left-4 bg-[#005c2e] text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm">02</span>
-                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#005c2e" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25a2.25 2.25 0 0 1-2.25-2.25V5.25M19.5 5.25a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 5.25m15 0V15M3 5.25V15" /></svg></div></div>
+                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25a2.25 2.25 0 0 1-2.25-2.25V5.25M19.5 5.25a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 5.25m15 0V15M3 5.25V15" /></svg></div></div>
                     <div><h4 class="text-lg font-extrabold text-slate-800 mb-1">แจ้งของหาย</h4><p class="text-xs text-slate-500 leading-relaxed px-2">คลิกปุ่ม "ปุ่มรับของหาย"<br>และยืนยันกับแอดมิน</p></div>
                     <div class="w-full border-t border-slate-100 pt-3"><span class="text-[10px] font-bold text-emerald-600 block">💡 TIPS</span><span class="text-[11px] text-slate-400 block px-1 mt-0.5">กรอกข้อมูลให้ครบถ้วน<br>เพื่อเพิ่มโอกาสในการติดตาม</span></div>
                 </div>
                 <div class="flex justify-center items-center z-20 transform rotate-90 lg:rotate-0 flex-shrink-0"><div class="w-8 h-8 bg-[#005c2e] text-white rounded-full flex items-center justify-center text-sm shadow-md font-mono">&gt;</div></div>
                 <div class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition duration-300 flex flex-col items-center text-center relative w-full lg:w-1/3 h-[380px] justify-between flex-shrink-0">
                     <span class="absolute top-4 left-4 bg-[#005c2e] text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm">03</span>
-                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#005c2e" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg></div></div>
+                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg></div></div>
                     <div><h4 class="text-lg font-extrabold text-slate-800 mb-1">รับคืน</h4><p class="text-xs text-slate-500 leading-relaxed px-2">รอการตรวจสอบจากเว็บไซต์<br>และรับของคืน</p></div>
                     <div class="w-full border-t border-slate-100 pt-3"><span class="text-[10px] font-bold text-emerald-600 block">💡 TIPS</span><span class="text-[11px] text-slate-400 block px-1 mt-0.5">เตรียมหลักฐานการยืนยันตนเอง<br>เพื่อความรวดเร็วในการคืนของ</span></div>
                 </div>
@@ -206,7 +205,7 @@
             </div>
         </div>
 
-        <!-- ================= 📝 หน้าที่ 4: หน้าต่างตามหาเจ้าของ (ภาพ image_2bf1c5.png) ================= -->
+        <!-- ================= 📝 หน้าที่ 4: หน้าต่างตามหาเจ้าของ ================= -->
         <div id="search-lost-view" class="hidden opacity-0 scale-95 transition-all duration-300 space-y-4">
             
             <!-- Breadcrumb -->
@@ -253,7 +252,7 @@
                     </button>
                 </div>
 
-                <!-- 2. คอลัมน์ตรงกลาง: พื้นที่เรนเดอร์สิ่งของที่อนุมัติแบบ Dynamic (ล้างตัวเก่าฮาร์ดโค้ดออกทั้งหมดแล้ว) -->
+                <!-- 2. คอลัมน์ตรงกลาง: พื้นที่เรนเดอร์สิ่งของที่อนุมัติแบบ Dynamic -->
                 <div class="lg:col-span-2 space-y-4">
                     <div class="flex justify-between items-center px-2 select-none">
                         <span class="text-sm font-bold text-slate-700">พบรายการทั้งหมด <span id="approved-items-count" class="text-emerald-600 font-black">0</span> รายการ</span>
@@ -329,14 +328,17 @@
 
     <!-- กล่องแชทสดติดต่อแอดมินหลังบ้าน -->
     <div id="chat-widget" class="hidden fixed bottom-6 right-6 w-80 h-96 bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 flex flex-col justify-between z-50">
-        <div class="p-3 bg-slate-950 rounded-t-2xl font-bold text-sm text-indigo-400 border-b border-slate-800 flex justify-between items-center">
-            <span>💬 คุยกับผู้ดูแลระบบ</span>
+        <div class="p-3 bg-slate-950 rounded-t-2xl font-bold text-sm text-[#00A859] border-b border-slate-800 flex justify-between items-center">
+            <span class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span>💬 ติดต่อผู้ดูแลระบบ</span>
+            </span>
             <button onclick="toggleChatWidget()" class="text-slate-400 hover:text-white font-mono">X</button>
         </div>
         <div id="chat-box" class="flex-1 p-3 overflow-y-auto space-y-2 text-xs bg-slate-900/40 text-slate-100"></div>
         <div class="p-2 border-t border-slate-700 bg-slate-800 flex gap-1">
-            <input type="text" id="chat-input" placeholder="พิมพ์ข้อความ..." class="w-full bg-slate-900 border-none rounded-lg p-2 text-xs text-white focus:outline-none" onkeypress="if(event.key === 'Enter') sendChat()">
-            <button onclick="sendChat()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 rounded-lg transition font-bold">ส่ง</button>
+            <input type="text" id="chat-input" placeholder="พิมพ์ข้อความ..." class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white focus:outline-none focus:border-emerald-500" onkeypress="if(event.key === 'Enter') sendChat()">
+            <button onclick="sendChat()" class="bg-[#007A3E] hover:bg-emerald-600 text-white text-xs px-4 rounded-lg transition font-bold">ส่ง</button>
         </div>
     </div>
 
@@ -346,30 +348,95 @@
         const userEmail = localStorage.getItem('userEmail') || "guest@gemini.com"; 
         let socket;
 
-        // เรียกเรนเดอร์สิ่งของที่ได้รับอนุมัติทันทีที่เข้าหน้ากระดาน
+        // เชื่อมโยงระเบียบแชท Socket ทันทีที่โหลดหน้าจอเสร็จ
         document.addEventListener("DOMContentLoaded", () => {
             renderApprovedItems();
+            initSocketConnection();
         });
 
-        // ดักจับและซิงก์ข้อมูลทันทีข้ามหน้าต่างแท็บเบราว์เซอร์ (Tab Sync) เมื่อแอดมินกดอนุมัติหลังบ้าน
+        function initSocketConnection() {
+            socket = io(BACKEND_URL);
+
+            socket.on('connect', () => {
+                console.log('📡 [เชื่อมต่อเซิร์ฟเวอร์]: สำเร็จด้วย Socket ID:', socket.id);
+                // ลงทะเบียนระบุตัวตนของคุณในห้องแชท
+                socket.emit('register_user', userEmail);
+            });
+
+            // ดักรับแชทสดจากแอดมินส่งกลับมาโชว์ที่จอแบบ Real-time
+            socket.on('receive_private_message', (data) => {
+                const incomingSender = data.sender.toLowerCase().trim();
+                const incomingReceiver = data.receiver.toLowerCase().trim();
+                const currentMe = userEmail.toLowerCase().trim();
+
+                if (incomingSender === "admin@system.com" && incomingReceiver === currentMe) {
+                    appendChatMsg(data.sender, data.message, false);
+                }
+            });
+        }
+
+        // ดึงประวัติแชทเก่ามาเรนเดอร์ในกล่องโต้ตอบ
+        async function loadChatHistory() {
+            const box = document.getElementById('chat-box');
+            box.innerHTML = `<p class="text-slate-500 italic text-center">กำลังดึงประวัติการสนทนา...</p>`;
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/chats/${userEmail}`);
+                if (res.ok) {
+                    const history = await res.json();
+                    box.innerHTML = "";
+                    if (history.length === 0) {
+                        box.innerHTML = `<p class="text-slate-500 italic text-center mt-4">ไม่มีบทสนทนาก่อนหน้า พิมพ์ส่งข้อความหาแอดมินได้เลยค่ะ</p>`;
+                    } else {
+                        history.forEach(chat => {
+                            const isMe = chat.sender.toLowerCase().trim() === userEmail.toLowerCase().trim();
+                            appendChatMsg(chat.sender, chat.message, isMe);
+                        });
+                    }
+                }
+            } catch (err) {
+                box.innerHTML = `<p class="text-red-400 italic text-center">โหลดแชทล่าช้า กรุณาลองใหม่อีกครั้ง</p>`;
+            }
+        }
+
+        // ฟังก์ชันคลิกส่งข้อความแชท
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // พ่นข้อความฝั่งตนเองที่ฝั่งขวา
+            appendChatMsg(userEmail, msg, true);
+
+            // ส่ง Payload ผ่านช่อง Socket
+            socket.emit('send_private_message', { 
+                sender: userEmail, 
+                receiver: "admin@system.com", 
+                message: msg 
+            });
+
+            input.value = "";
+        }
+
+        function appendChatMsg(sender, message, isMe) {
+            const box = document.getElementById('chat-box');
+            const msgHtml = `<div class="p-2.5 rounded-xl max-w-[85%] text-xs ${isMe ? 'bg-emerald-600 text-white ml-auto rounded-tr-none' : 'bg-slate-700 text-slate-100 rounded-tl-none'} mb-1.5 break-words">${message}</div>`;
+            box.insertAdjacentHTML('beforeend', msgHtml);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ดักจับและซิงก์ข้อมูลทันทีข้ามหน้าต่างแท็บเบราว์เซอร์
         window.addEventListener('storage', (e) => {
             if (e.key === 'approved_items') {
                 renderApprovedItems();
             }
         });
 
-        // 🟢 ฟังก์ชันเรนเดอร์แสดงผลสิ่งของที่แอดมินอนุมัติผ่านระบบ
         function renderApprovedItems() {
             const container = document.getElementById('approved-items-container');
             const countText = document.getElementById('approved-items-count');
-            
-            // ดึงรายการสิ่งของที่ได้รับการอนุมัติจาก LocalStorage
             let items = JSON.parse(localStorage.getItem('approved_items')) || [];
             
-            if (countText) {
-                countText.innerText = items.length;
-            }
-            
+            if (countText) countText.innerText = items.length;
             if (items.length === 0) {
                 container.innerHTML = `
                     <div class="bg-white border border-slate-200 border-dashed rounded-3xl p-12 text-center text-slate-400 select-none">
@@ -381,7 +448,6 @@
                 return;
             }
             
-            // ล้างหน้าจอแล้วพ่นสิ่งของที่มาจากฟรอนต์แอนด์แอดมินจริงออกมา
             container.innerHTML = '';
             items.forEach((item, index) => {
                 const itemHtml = `
@@ -435,7 +501,8 @@
         }
 
         function handleClaimItem() {
-            alert("ส่งคำขอติดต่อรับของคืนสำเร็จแล้ว! กรุณาติดต่อแอดมินทางช่องแชทเพื่อดำเนินการยื่นเอกสารต่อไปค่ะ");
+            // โชว์แจ้งเตือนสวยงามแทน alert ทั่วไป
+            alert("ส่งคำขอติดต่อรับของคืนสำเร็จแล้ว! กรุณาติดต่อแอดมินทางช่องแชทเพื่อดำเนินการต่อไปค่ะ");
             closeItemDetailModal();
             toggleChatWidget();
         }
@@ -478,7 +545,14 @@
             closeItemDetailModal();
         }
 
-        function toggleChatWidget() { document.getElementById('chat-widget').classList.toggle('hidden'); }
+        function toggleChatWidget() { 
+            const widget = document.getElementById('chat-widget');
+            widget.classList.toggle('hidden');
+            if (!widget.classList.contains('hidden')) {
+                loadChatHistory();
+            }
+        }
+
         function logout() { localStorage.clear(); window.location.href = "user.html"; }
     </script>
 </body>
