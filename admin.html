@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบควบคุมหลังบ้าน (Admin Dashboard)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen p-4 font-sans">
+
+    <div class="max-w-6xl mx-auto bg-slate-800 rounded-2xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col md:flex-row h-[650px]">
+        
+        <!-- แถบซ้าย: รายชื่อผู้ใช้ -->
+        <div class="w-full md:w-80 bg-slate-950 border-r border-slate-700 flex flex-col justify-between">
+            <div>
+                <div class="p-4 border-b border-slate-700">
+                    <h2 class="text-lg font-bold text-amber-400">📊 ข้อมูลผู้ใช้ในระบบ</h2>
+                    <p class="text-xs text-slate-400">แสดงรายชื่อที่รวบรวมจากหลังบ้าน</p>
+                </div>
+                <div id="users-list" class="overflow-y-auto p-2 space-y-1 h-[480px]">
+                    <p class="text-slate-500 text-xs italic text-center mt-4">ไม่มีข้อมูลผู้ใช้งาน</p>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-900 border-t border-slate-800">
+                <button onclick="loadUsersFromBackend()" class="w-full bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2 rounded-lg transition">
+                    🔄 อัปเดตรายชื่อใหม่
+                </button>
+            </div>
+        </div>
+
+        <!-- แถบขวา: ระบบห้องแชทโต้ตอบรายคน -->
+        <div class="flex-1 flex flex-col justify-between bg-slate-900/30">
+            <div class="bg-slate-950/60 p-4 border-b border-slate-700 flex justify-between items-center">
+                <div>
+                    <h2 class="text-md font-bold text-slate-200">💬 กล่องข้อความแชทรายคน</h2>
+                    <p id="current-chat-target" class="text-xs text-rose-400 font-mono font-bold mt-0.5">⚠️ ยังไม่ได้เลือกผู้รับปลายทาง</p>
+                </div>
+                <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/20 px-3 py-1 rounded-full">แอดมินหลัก</span>
+            </div>
+
+            <div id="admin-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+                <p class="text-slate-500 italic text-center my-auto">กรุณาคลิกเลือกผู้ใช้งานที่แถบซ้ายมือเพื่อดูประวัติแชทและเริ่มต้นโต้ตอบ</p>
+            </div>
+
+            <div class="p-4 bg-slate-950/40 border-t border-slate-700 flex gap-2">
+                <input type="text" id="admin-chat-input" placeholder="พิมพ์ข้อความตอบกลับผู้ใช้..." 
+                    class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 w-full focus:outline-none focus:border-amber-500"
+                    onkeypress="if(event.key === 'Enter') sendAdminMsg()">
+                <button onclick="sendAdminMsg()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-6 rounded-xl transition">
+                    ตอบกลับ
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const BACKEND_URL = "http://localhost:3000";
+        const socket = io(BACKEND_URL);
+        const myEmail = "admin@system.com";
+        let activeTargetUser = "";
+
+        socket.emit('register_user', myEmail);
+        loadUsersFromBackend();
+
+        socket.on('system_update_users', () => loadUsersFromBackend());
+        
+        socket.on('receive_private_message', (data) => {
+            // ดึงข้อมูลมาอัปเดตบนหน้าจอสด ๆ เฉพาะตอนที่เรากําลังเปิดหน้าต่างแชทของคนนั้นค้างไว้
+            if (data.sender === activeTargetUser && data.receiver === myEmail) {
+                appendAdminMessage(data.sender, data.message, false, data.timestamp);
+            }
+        });
+
+        async function loadUsersFromBackend() {
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/users`);
+                const users = await res.ok ? await res.json() : [];
+                const container = document.getElementById('users-list');
+                
+                if (users.length === 0) {
+                    container.innerHTML = `<p class="text-slate-500 text-xs italic text-center mt-4">ไม่มีข้อมูลผู้ใช้งานในระบบ</p>`;
+                    return;
+                }
+
+                container.innerHTML = users.map(u => `
+                    <button onclick="selectUser('${u.email}')" 
+                        class="w-full text-left p-3 rounded-xl transition flex items-center justify-between text-sm ${activeTargetUser === u.email ? 'bg-indigo-600/30 border border-indigo-500/40' : 'bg-slate-900 hover:bg-slate-800 border border-transparent'}">
+                        <div class="truncate pr-2">
+                            <p class="font-medium text-slate-200 truncate">${u.email}</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5 truncate">IP: ${u.ipAddress}</p>
+                        </div>
+                        <span class="w-2 h-2 rounded-full shrink-0 ${u.status === 'online' ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-slate-600'}"></span>
+                    </button>
+                `).join('');
+
+            } catch (err) {
+                console.error("โหลดข้อมูลผู้ใช้ล้มเหลว");
+            }
+        }
+
+        // 🟢 แก้ไขฟังก์ชันนี้: ให้โหลดประวัติแชทเก่าของยูเซอร์คนนี้มาจากหลังบ้านทุกครั้งที่กดสลับคุย
+        async function selectUser(email) {
+            activeTargetUser = email;
+            document.getElementById('current-chat-target').innerText = `กำลังคุยกับ: ${email}`;
+            
+            const box = document.getElementById('admin-chat-messages');
+            box.innerHTML = `<p class="text-slate-500 italic text-center">กำลังโหลดประวัติแชท...</p>`;
+            
+            loadUsersFromBackend(); // อัปเดตสีปุ่มไฮไลต์ฝั่งซ้าย
+
+            try {
+                // ยิง API ไปขอประวัติแชทระหว่างแอดมินกับยูเซอร์คนนี้จากหลังบ้าน
+                const res = await fetch(`${BACKEND_URL}/api/chats/${email}`);
+                const history = await res.json();
+                
+                box.innerHTML = ""; // ล้างตัวหนังสือโหลดติ้งออก
+
+                if (history.length === 0) {
+                    box.innerHTML = `<p class="text-slate-500 italic text-center">ไม่มีประวัติการสนทนาก่อนหน้า เริ่มต้นพิมพ์คุยได้เลย</p>`;
+                } else {
+                    // วาดประวัติแชททั้งหมดคืนชีพขึ้นมาบนหน้าจออีกครั้ง
+                    history.forEach(chat => {
+                        const isMe = chat.sender === myEmail;
+                        appendAdminMessage(chat.sender, chat.message, isMe, chat.timestamp);
+                    });
+                }
+            } catch (err) {
+                box.innerHTML = `<p class="text-red-400 italic text-center">โหลดประวัติแชทผิดพลาด</p>`;
+            }
+        }
+
+        function sendAdminMsg() {
+            const input = document.getElementById('admin-chat-input');
+            const message = input.value.trim();
+
+            if (!activeTargetUser) return alert("กรุณาเลือกผู้ใช้งานที่ต้องการจะคุยด้วยก่อนครับ");
+            if (!message) return;
+
+            const timestamp = new Date();
+            appendAdminMessage(myEmail, message, true, timestamp);
+
+            socket.emit('send_private_message', {
+                sender: myEmail,
+                receiver: activeTargetUser,
+                message: message
+            });
+
+            input.value = "";
+        }
+
+        function appendAdminMessage(sender, message, isMe, timestamp) {
+            const box = document.getElementById('admin-chat-messages');
+            const timeStr = new Date(timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            const msgHtml = isMe ? `
+                <div class="flex flex-col items-end">
+                    <div class="bg-amber-500 text-slate-950 font-medium rounded-2xl rounded-tr-none px-4 py-2 max-w-[80%]">${message}</div>
+                    <span class="text-[10px] text-slate-500 mt-1">${timeStr}</span>
+                </div>
+            ` : `
+                <div class="flex flex-col items-start">
+                    <span class="text-xs text-indigo-400 font-bold mb-1">${sender}</span>
+                    <div class="bg-slate-800 border border-slate-700 text-slate-100 rounded-2xl rounded-tl-none px-4 py-2 max-w-[80%]">${message}</div>
+                    <span class="text-[10px] text-slate-500 mt-1">${timeStr}</span>
+                </div>
+            `;
+            
+            box.insertAdjacentHTML('beforeend', msgHtml);
+            box.scrollTop = box.scrollHeight;
+        }
+    </script>
+</body>
+<body class="text-slate-100 antialiased select-none min-h-screen pb-12">
+
+    <!-- แถบเมนูด้านบนสุดของแอดมิน -->
+    <header class="w-full bg-slate-900 border-b border-slate-800 py-4 px-8 flex justify-between items-center sticky top-0 z-40 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="flex flex-col">
+                <span class="text-2xl font-black tracking-wider text-emerald-400">GEMINI BACKOFFICE</span>
+                <span class="text-[10px] font-bold text-slate-400 tracking-widest -mt-1">ระบบคัดกรองข้อมูลและความปลอดภัย</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-semibold text-slate-400">
+            <button onclick="clearAllApprovedItems()" class="bg-red-600/20 hover:bg-red-600 border border-red-500 text-red-100 px-4 py-2 rounded-full transition text-xs font-bold shadow">
+                🧹 ล้างข้อมูลกระดานที่อนุมัติแล้วทั้งหมด
+            </button>
+            <div class="flex items-center gap-2 bg-slate-800 px-3.5 py-2 rounded-full border border-slate-700">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span>สถานะผู้ดูแลระบบ: Online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- คอนเทนต์แดชบอร์ดหลัก -->
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+        
+        <!-- สถิติตัวเลขภาพรวมคร่าวๆ -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-sm">
+                <span class="text-slate-400 text-xs font-bold block">🚨 คำร้องแจ้งของหายรอตรวจ</span>
+                <span class="text-3xl font-black text-amber-400 mt-1 block" id="count-lost">1 รายการ</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-sm">
+                <span class="text-slate-400 text-xs font-bold block">📦 ข้อมูลสิ่งของที่พบเจอรอตรวจ</span>
+                <span class="text-3xl font-black text-teal-400 mt-1 block" id="count-found">1 รายการ</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl shadow-sm">
+                <span class="text-slate-400 text-xs font-bold block">🛡️ อนุมัติขึ้นกระดานสาธารณะแล้ว</span>
+                <span class="text-3xl font-black text-emerald-400 mt-1 block" id="approved-badge-count">0 รายการ</span>
+            </div>
+        </div>
+
+        <!-- รายการรอคัดกรอง -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            
+            <!-- โซนที่ 1: ตรวจสอบคำร้อง "แจ้งของหาย" จากผู้ใช้งาน -->
+            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <span class="text-xl">🚨</span>
+                    <h2 class="text-lg font-bold text-amber-400">รายการคำร้อง "แจ้งของหาย" รอการตรวจสอบ</h2>
+                </div>
+
+                <div id="lost-queue-list" class="space-y-4">
+                    <div id="lost-card-1" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-amber-500/10 text-amber-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-500/20">คำร้องจากยูสเซอร์</span>
+                                <h3 class="text-base font-bold text-slate-200 mt-1">กระเป๋าเงินแบรนด์เนมสีน้ำตาล</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">เมื่อครู่นี้</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed bg-slate-900 p-2.5 rounded-xl border border-slate-800/60">
+                            ทำหล่นบริเวณใต้อาคารเรียน 3 มีเอกสารบัตรประชาชน ชื่อ กนกพร เงินสด 500 บาท รบกวนช่วยคัดกรองให้ทีค่ะ
+                        </p>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-900">
+                            <button onclick="rejectReport('lost-card-1', 'lost')" class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-xl text-xs font-bold transition">✖ ปฏิเสธ</button>
+                            <button onclick="approveToDashboard('lost-card-1', 'กระเป๋าเงินแบรนด์เนมสีน้ำตาล', 'อาคารเรียน 3', '05 ก.ค. 2569 เวลา 14:00 น.', 'กระเป๋า / สัมภาระ', 'น้ำตาล', 'ทำหล่นบริเวณใต้อาคารเรียน 3 มีเอกสารบัตรประชาชน ชื่อ กนกพร เงินสด 500 บาท', '💼', 'lost')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-xl text-xs font-bold shadow transition">🚀 อนุมัติยิงขึ้นหน้าเว็บหลัก</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- โซนที่ 2: ตรวจสอบคำร้อง "ตามหาเจ้าของ" -->
+            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <span class="text-xl">📦</span>
+                    <h2 class="text-lg font-bold text-teal-400">รายการ "เก็บสิ่งของได้" รอการตรวจสอบ</h2>
+                </div>
+
+                <div id="found-queue-list" class="space-y-4">
+                    <div id="found-card-1" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-teal-500/10 text-teal-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-teal-500/20">มีคนเก็บของได้</span>
+                                <h3 class="text-base font-bold text-slate-200 mt-1">ตุ๊กตามาชิฮาว่าสีชมพูมีผม</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">5 นาทีที่แล้ว</span>
+                        </div>
+                        <div class="w-full h-32 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-center text-3xl shadow-inner relative overflow-hidden select-none">
+                            🧸 <span class="absolute bottom-2 right-2 bg-black/60 text-[9px] text-slate-300 px-2 py-0.5 rounded border border-slate-700">📸 แนบรูปหลักฐานแล้ว</span>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed bg-slate-900 p-2.5 rounded-xl border border-slate-800/60">
+                            เก็บได้ที่ห้องสมุดโรงเรียน ช่วงพักเที่ยง ผู้พบคือ ชิดชนก ม.6/5 เลขที่ 18 ครับ
+                        </p>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-900">
+                            <button onclick="rejectReport('found-card-1', 'found')" class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 px-3 py-1.5 rounded-xl text-xs font-bold transition">✖ ปฏิเสธ</button>
+                            <button onclick="approveToDashboard('found-card-1', 'ตุ๊กตามาชิฮาว่าสีชมพูมีผม', 'ห้องสมุดโรงเรียน', '05 ก.ค. 2569 เวลา 12:15 น.', 'ของเล่น / ตุ๊กตา', 'ชมพู', 'เก็บได้ที่ห้องสมุดโรงเรียน ช่วงพักเที่ยง ผู้พบคือ ชิดชนก ม.6/5 เลขที่ 18 ครับ มีผมสีขาวยาว', '🧸', 'found')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-1.5 rounded-xl text-xs font-bold shadow transition">🚀 อนุมัติยิงขึ้นบอร์ดหลัก</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ================= 📜 JAVASCRIPT LOGIC ================= -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            updateApprovedCounts();
+        });
+
+        // 🟢 ฟังก์ชันส่งข้อมูลคัดกรองจากหลังบ้าน และบันทึกเข้าสู่ถังกระดานหลักของผู้ใช้งานผ่าน LocalStorage
+        function approveToDashboard(cardId, title, location, time, category, color, desc, icon, type) {
+            // ดึงข้อมูลเดิมจากถังกระดานมาตรวจสอบ
+            let items = JSON.parse(localStorage.getItem('approved_items')) || [];
+            
+            // เพิ่มวัตถุสิ่งของใหม่ลงไปแถวบนสุด (Unshift)
+            items.unshift({
+                title: title,
+                location: location,
+                time: time,
+                category: category,
+                color: color,
+                desc: desc,
+                icon: icon
+            });
+
+            // บันทึกกลับลงหน่วยความจำ
+            localStorage.setItem('approved_items', JSON.stringify(items));
+
+            alert(`🛡️ [ความปลอดภัยผ่านเกณฑ์] อนุมัติรายการ "${title}" เรียบร้อย! ข้อมูลจะถูกดีดขึ้นหน้าจอหลักของผู้ใช้งานโดยทันที`);
+            
+            // ลบการ์ดรอตรวจสอบออกจากหน้าแอดมินหลังบ้าน
+            const card = document.getElementById(cardId);
+            if(card) {
+                card.remove();
+                updateQueueCounts(type);
+                updateApprovedCounts();
+            }
+        }
+
+        function rejectReport(cardId, type) {
+            if(confirm("ต้องการลบคำร้องสิ่งของชิ้นนี้หรือไม่?")) {
+                const card = document.getElementById(cardId);
+                if(card) {
+                    card.remove();
+                    updateQueueCounts(type);
+                }
+            }
+        }
+
+        function updateQueueCounts(type) {
+            if (type === 'lost') document.getElementById('count-lost').innerText = "0 รายการ";
+            if (type === 'found') document.getElementById('count-found').innerText = "0 รายการ";
+        }
+
+        function updateApprovedCounts() {
+            let items = JSON.parse(localStorage.getItem('approved_items')) || [];
+            document.getElementById('approved-badge-count').innerText = `${items.length} รายการ`;
+        }
+
+        // ฟังก์ชันเสริมสำหรับแอดมินล้างข้อมูลทั้งหมดหน้าบอร์ดเมื่อต้องการทดสอบระบบใหม่
+        function clearAllApprovedItems() {
+            if (confirm("⚠️ แน่ใจหรือไม่ที่จะรีเซ็ตล้างบอร์ดค้นหาให้ว่างเปล่าเหมือนเริ่มต้นใหม่ทั้งหมด?")) {
+                localStorage.removeItem('approved_items');
+                updateApprovedCounts();
+                alert("ล้างข้อมูลกระดานเรียบร้อยแล้วค่ะ!");
+            }
+        }
+    </script>
+</body>
+</html>
