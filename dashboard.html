@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GEMINI - หน้าหลักระบบกระดานค้นหาของหาย</title>
-    <!-- เรียกใช้งาน Tailwind CSS และ Font สวยๆ -->
+    <title>BTO - Back To Owner ระบบติดตามและคืนสิ่งของที่หล่นหาย</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         body {
@@ -17,67 +17,67 @@
             background-color: #F8FAFC;
             overflow-x: hidden;
         }
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #F1F5F9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 99px;
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+        .fade-slide { transition: opacity 0.4s ease-in-out; }
+        .fade-out { opacity: 0; }
+        .fade-in { opacity: 1; }
     </style>
 </head>
 <body class="text-slate-800 antialiased select-none relative min-h-screen pb-20">
 
+    <!-- ================= 🔐 SECURITY ROUTE GUARD ================= -->
+    <script>
+        const currentSessionUser = localStorage.getItem('userEmail') || "";
+        if (!currentSessionUser) {
+            window.location.href = "user.html";
+        } else if (currentSessionUser.toLowerCase().trim() === 'admin@system.com') {
+            window.location.href = "admin.html";
+        }
+    </script>
+
     <div class="fixed inset-0 w-full h-screen z-0 overflow-hidden pointer-events-none">
-        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-10">
+        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-[0.03]">
             <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_145119_f4ec4d9f-3ecd-4116-baa3-26e8cf2df976.mp4" type="video/mp4">
         </video>
     </div>
 
-    <!-- กล่องคอนเทนต์หลัก z-10 -->
-    <div class="max-w-7xl mx-auto px-6 py-4 relative z-10 space-y-6">
+    <!-- ================= 💻 MAIN USER WORKSPACE CONTAINER ================= -->
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-4 relative z-10 space-y-6">
         
-        <!-- ================= 🛠️ HEADER BAR ================= -->
-        <header class="w-full flex flex-col lg:flex-row justify-between items-center gap-4 bg-white/80 backdrop-blur-md py-3 px-6 rounded-3xl shadow-sm border border-slate-100">
-            <div onclick="showMainDashboard()" class="flex items-center gap-5 cursor-pointer group select-none">
-                <div class="flex flex-col">
-                    <span class="text-3xl font-extrabold tracking-wider text-[#00A859] group-hover:text-emerald-600 transition">GEMINI</span>
-                    <span class="text-[10px] font-bold text-emerald-600 tracking-widest text-center -mt-1">จีมินิ</span>
+        <!-- HEADER NAVBAR -->
+        <header class="w-full flex flex-col lg:flex-row justify-between items-center gap-4 bg-white/95 backdrop-blur-md py-3 px-6 rounded-3xl shadow-sm border border-slate-100">
+            <div onclick="showMainDashboard()" class="flex items-center gap-4 cursor-pointer group">
+                <div class="flex flex-col items-start">
+                    <span class="text-3xl font-extrabold tracking-tight text-[#00A859] group-hover:text-emerald-600 transition">BTO</span>
+                    <span class="text-[9px] font-bold text-emerald-600 tracking-widest -mt-1 uppercase">Back To Owner</span>
                 </div>
-                <button onclick="event.stopPropagation(); showGuidePage();" class="bg-[#E8F5E9] hover:bg-[#C8E6C9] text-emerald-700 font-semibold px-4 py-2 rounded-full text-sm flex items-center gap-2 transition duration-200 shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-16.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-16.25v16.25" />
-                    </svg>
-                    วิธีการใช้งาน
+                <button onclick="event.stopPropagation(); showGuidePage();" class="bg-[#E8F5E9] hover:bg-[#C8E6C9] text-emerald-700 font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 transition duration-200">
+                    <span>📖</span> วิธีการใช้งาน
                 </button>
             </div>
 
-            <div class="relative w-full max-w-2xl shadow-sm rounded-full">
-                <input type="text" id="main-search-input" oninput="handleInstantSearch()" placeholder="ค้นหาของหาย/หมวดหมู่/สถานที่..." class="w-full bg-[#F1F5F9] border border-slate-200 rounded-full pl-6 pr-12 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white transition-all text-slate-700 placeholder-slate-400">
-                <div class="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-emerald-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.604 10.604Z" />
-                    </svg>
+            <div class="relative w-full max-w-xl shadow-sm rounded-full">
+                <input type="text" id="main-search-input" onkeyup="if(event.key === 'Enter') handleGlobalHeaderSearch()" placeholder="ค้นหาของหาย/สถานที่..." class="w-full bg-[#F1F5F9] border border-slate-200 rounded-full pl-6 pr-12 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all text-slate-700">
+                <div onclick="handleGlobalHeaderSearch()" class="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-emerald-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.604 10.604Z" /></svg>
                 </div>
             </div>
 
             <div class="flex items-center gap-4">
-                <button class="text-slate-400 hover:text-emerald-600 p-2 rounded-full transition relative">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" /></svg>
-                    <span class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full"></span>
-                </button>
-                <button onclick="logout()" class="border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-emerald-700 font-semibold px-5 py-2 rounded-full text-sm flex items-center gap-2 transition duration-200 shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" /></svg>
-                    ออกจากระบบ
-                </button>
+                <div class="flex items-center gap-2">
+                    <span id="header-user-badge" class="text-xs font-bold text-slate-600 bg-slate-50 border px-3 py-1.5 rounded-full">👤 guest@school.com</span>
+                    <button onclick="logout()" class="border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 text-slate-700 font-semibold px-4 py-1.5 rounded-full text-xs flex items-center gap-1.5 transition shadow-sm">
+                        🚪 ออกจากระบบ
+                    </button>
+                </div>
             </div>
         </header>
 
-        <!-- ================= 💻 หน้าที่ 1: DASHBOARD ค้นหาของหายหลัก ================= -->
+        <!-- ================= 📺 PAGE 1: หน้าหลัก (DASHBOARD) ================= -->
         <div id="main-dashboard-view" class="space-y-8 transition-all duration-300">
+            
             <div class="w-full bg-gradient-to-r from-[#B2EBF2]/40 via-[#E0F2F1]/60 to-[#C8E6C9]/40 border border-emerald-100 rounded-[2.5rem] py-10 px-8 relative overflow-hidden shadow-sm flex items-center justify-between">
                 <div class="absolute top-6 left-8 text-emerald-300/60 font-serif text-xl">✦</div>
                 <div class="absolute bottom-6 left-24 text-emerald-400/40 text-sm">✦</div>
@@ -85,433 +85,557 @@
                     <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-wide mb-2">คืนสิ่งของที่หล่นหาย</h2>
                     <p class="text-lg md:text-xl font-bold text-slate-600">ด้วย <span class="text-[#00A859]">ความซื่อสัตย์</span> และ <span class="text-emerald-500">บริสุทธิ์</span></p>
                 </div>
-                <div class="hidden md:block pr-8 relative">
-                    <div class="w-24 h-24 bg-white/70 rounded-full flex items-center justify-center border-4 border-white shadow-md transform rotate-12">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="#0284c7" class="w-12 h-12 m-auto"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.604 10.604Z" /></svg>
-                    </div>
-                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-                <button onclick="showReportLostPage()" class="bg-[#007A3E] hover:bg-[#005c2e] text-white text-lg font-bold py-3.5 px-6 rounded-full flex items-center justify-between shadow-lg transition transform hover:-translate-y-0.5">
-                    <div class="flex items-center gap-3"><span class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center text-sm font-light">+</span><span>ปุ่มแจ้งของหาย</span></div><span class="text-xl font-light opacity-80">&gt;</span>
+                <button onclick="showReportLostPage()" class="bg-[#007A3E] hover:bg-[#005c2e] text-white text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-between shadow-lg transition transform hover:-translate-y-0.5">
+                    <div class="flex items-center gap-3"><span class="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center text-sm font-light">+</span><span>แจ้งสิ่งของหาย</span></div><span class="text-xl font-light opacity-80">&gt;</span>
                 </button>
-                <button onclick="showSearchLostPage()" class="bg-[#FBC02D] hover:bg-[#F9A825] text-slate-900 text-lg font-bold py-3.5 px-6 rounded-full flex items-center justify-between shadow-lg transition transform hover:-translate-y-0.5">
-                    <div class="flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.604 10.604Z" /></svg><span>ตามหาเจ้าของ</span></div><span class="text-xl font-light opacity-80">&gt;</span>
+                <button onclick="showSearchLostPage()" class="bg-[#FBC02D] hover:bg-[#F9A825] text-slate-900 text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-between shadow-lg transition transform hover:-translate-y-0.5">
+                    <div class="flex items-center gap-3">🔍 <span>กำลังตามหา</span></div><span class="text-xl font-light opacity-80">&gt;</span>
                 </button>
-                <button onclick="toggleChatWidget()" class="bg-white hover:bg-indigo-50/50 text-indigo-600 border-2 border-indigo-500 text-lg font-bold py-3.5 px-6 rounded-full flex items-center justify-between shadow-lg transition transform hover:-translate-y-0.5">
-                    <div class="flex items-center gap-3"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 0 1 .865-.501c1.153-.086 2.294-.213 3.423-.379 1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" /></svg><span>ติดต่อแอดมิน</span></div><span class="text-xl font-light opacity-80">&gt;</span>
+                <button onclick="toggleChatWidget()" class="bg-white hover:bg-[#E8F5E9] text-emerald-700 border-2 border-emerald-500 text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-between shadow-lg transition transform hover:-translate-y-0.5">
+                    <div class="flex items-center gap-3">💬 <span>ติดต่อแอดมิน</span></div><span class="text-xl font-light opacity-80">&gt;</span>
                 </button>
             </div>
 
-            <!-- หมวดหมู่แยก 3 คอลัมน์ -->
-            <div class="w-full flex justify-center items-center gap-3 pt-4">
-                <span class="text-emerald-500 text-sm">🌿</span><span class="text-slate-300 font-light">🖥️ ~~~</span>
-                <h3 class="text-2xl font-black text-[#00A859] tracking-wide px-2">หมวดหมู่แยก</h3>
-                <span class="text-slate-300 font-light">~~~ 🖥️</span><span class="text-emerald-500 text-sm">🌿</span>
-            </div>
+            <!-- 📢 บอร์ดประกาศข่าวสาร (cross-fade autoplay 20s) -->
+            <div class="w-full bg-white border border-slate-100 rounded-[2.5rem] p-6 shadow-sm space-y-6 relative overflow-hidden">
+                <div class="text-center space-y-1">
+                    <h3 class="text-xl font-extrabold text-slate-800 flex items-center justify-center gap-2">
+                        <span>📢</span> ประกาศข่าวสาร
+                    </h3>
+                    <p class="text-xs text-emerald-600 font-bold flex items-center justify-center gap-2">
+                        <span>📢</span> อัปเดตคำร้องของสิ่งของที่กำลังตามหาเจ้าของ <span>📢</span>
+                    </p>
+                </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div onclick="showSearchLostPage('documents')" class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col items-center text-center relative group cursor-pointer">
-                    <div class="w-24 h-24 bg-[#E8F5E9] rounded-full flex items-center justify-center mb-5 group-hover:scale-105 transition"><img src="https://cdn-icons-png.flaticon.com/512/2991/2991106.png" class="w-12 h-12" style="filter: invert(34%) sepia(85%) saturate(388%) hue-rotate(98deg) brightness(95%) contrast(93%);"></div>
-                    <span class="text-xl font-bold text-slate-800 mb-1">เอกสารสำคัญ</span><span class="text-xs text-slate-400 mb-6">เอกสาร / บัตร / หนังสือ</span>
-                    <div class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-slate-50 group-hover:text-emerald-600 transition">&gt;</div>
+                <div class="relative min-h-[290px] flex items-center justify-center">
+                    <button onclick="prevSlide()" class="absolute left-1 z-20 w-10 h-10 bg-white border border-slate-100 text-slate-600 hover:bg-slate-50 rounded-full shadow-md flex items-center justify-center font-bold transition">&lt;</button>
+
+                    <div id="slides-container" class="w-full px-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 fade-slide fade-in">
+                        <!-- เรนเดอร์สิ่งของจริงแบบไดนามิกจากระบบ -->
+                    </div>
+
+                    <button onclick="nextSlide()" class="absolute right-1 z-20 w-10 h-10 bg-white border border-slate-100 text-slate-600 hover:bg-slate-50 rounded-full shadow-md flex items-center justify-center font-bold transition">&gt;</button>
                 </div>
-                <div onclick="showSearchLostPage('electronics')" class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col items-center text-center relative group cursor-pointer">
-                    <div class="w-24 h-24 bg-[#FFF9C4] rounded-full flex items-center justify-center mb-5 group-hover:scale-105 transition"><img src="https://cdn-icons-png.flaticon.com/512/689/689311.png" class="w-12 h-12" style="filter: invert(66%) sepia(81%) saturate(366%) hue-rotate(5deg) brightness(98%) contrast(98%);"></div>
-                    <span class="text-xl font-bold text-slate-800 mb-1">อุปกรณ์อิเล็กทรอนิกส์</span><span class="text-xs text-slate-400 mb-6">มือถือ / แท็บเล็ต / อุปกรณ์ไอที</span>
-                    <div class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-slate-50 group-hover:text-emerald-600 transition">&gt;</div>
-                </div>
-                <div onclick="showSearchLostPage('others')" class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-8 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col items-center text-center relative group cursor-pointer">
-                    <div class="w-24 h-24 bg-[#F3E5F5] rounded-full flex items-center justify-center mb-5 group-hover:scale-105 transition"><img src="https://cdn-icons-png.flaticon.com/512/3771/3771278.png" class="w-12 h-12" style="filter: invert(36%) sepia(61%) saturate(464%) hue-rotate(234deg) brightness(90%) contrast(92%);"></div>
-                    <span class="text-xl font-bold text-slate-800 mb-1">อื่นๆ</span><span class="text-xs text-slate-400 mb-6">ของใช้ส่วนตัว / อื่น ๆ</span>
-                    <div class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 group-hover:bg-slate-50 group-hover:text-emerald-600 transition">&gt;</div>
+
+                <div class="flex flex-col md:flex-row justify-between items-center gap-3 pt-3 border-t border-slate-100 text-[10px] text-slate-400">
+                    <div><span>🕒 อัปเดตข้อมูลล่าสุดเมื่อ: <span id="slide-update-time" class="font-semibold text-slate-500">เรียลไทม์</span></span></div>
+                    <div id="slide-dots" class="flex gap-1.5 justify-center items-center"></div>
+                    <div class="bg-emerald-50 text-emerald-700 font-bold px-3 py-1 rounded-full border border-emerald-100 flex items-center gap-1">
+                        <span>✓</span> เปลี่ยนสไลด์อัตโนมัติทุก 20 วินาที
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- ================= 📖 หน้าที่ 2: วิธีใช้งานเว็บไซต์ GEMINI ================= -->
+        <!-- ================= 📖 PAGE 2: คู่มือการใช้งานเว็บ (GUIDE PAGE) ================= -->
         <div id="guide-page-view" class="hidden opacity-0 scale-95 transition-all duration-300 space-y-10 pt-4">
             <div class="w-full text-center relative py-4">
-                <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 font-bold tracking-widest text-xl hidden md:block">••••<br>••••</div>
-                <div class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 font-bold tracking-widest text-xl hidden md:block">••••<br>••••</div>
-                <h2 class="text-4xl font-extrabold text-[#005c2e] tracking-wide mb-1">วิธีใช้งานเว็บไซต์ GEMINI</h2>
-                <p class="text-xl font-bold text-emerald-500 tracking-wide">คู่มือการแจ้งและค้นหาของแบบง่าย ๆ</p>
-                <div class="text-emerald-600 text-sm my-3">✦</div>
-                <p class="text-slate-500 text-sm max-w-xl mx-auto leading-relaxed">ยินดีต้อนรับสู่คู่มือการใช้งานของเรา! ดูด้านล่างเพื่อเริ่มต้นใช้งาน<br>หรืออ่านขั้นตอนโดยละเอียดเพิ่มเติมด้านล่าง</p>
+                <h2 class="text-3xl font-extrabold text-[#005c2e] tracking-wide mb-1">วิธีใช้งานเว็บไซต์ BTO</h2>
+                <p class="text-lg font-bold text-emerald-500">คู่มือการแจ้งและตามหาเจ้าของแบบ 3 ขั้นตอน</p>
             </div>
-
-            <div class="relative flex py-2 items-center justify-center max-w-md mx-auto">
-                <div class="flex-grow border-t border-slate-200"></div>
-                <span class="flex-shrink mx-4 text-emerald-800 font-black text-lg">3 ขั้นตอนง่าย ๆ ในการใช้งาน</span>
-                <div class="flex-grow border-t border-slate-200"></div>
-            </div>
-
-            <div class="w-full max-w-6xl mx-auto px-4 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-6">
-                <!-- ขั้นตอนที่ 1 -->
-                <div class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition duration-300 flex flex-col items-center text-center relative w-full lg:w-1/3 h-[380px] justify-between flex-shrink-0">
-                    <span class="absolute top-4 left-4 bg-[#005c2e] text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm">01</span>
-                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="#005c2e" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.604 10.604Z" /></svg></div></div>
-                    <div><h4 class="text-lg font-extrabold text-slate-800 mb-1">ค้นหา</h4><p class="text-xs text-slate-500 leading-relaxed px-2">ใช้แท็บค้นหาเพื่อตรวจสอบของที่หาย<br>ค้นหาชื่อของที่หาย</p></div>
-                    <div class="w-full border-t border-slate-100 pt-3"><span class="text-[10px] font-bold text-emerald-600 block">💡 TIPS</span><span class="text-[11px] text-slate-400 block px-1 mt-0.5">ระบุรายการหรือรายละเอียดให้ชัดเจน<br>เพื่อผลลัพธ์ที่แม่นยำ</span></div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <div class="bg-white border p-6 rounded-3xl shadow-sm text-center">
+                    <span class="text-3xl block mb-3">🔍</span>
+                    <h4 class="font-bold text-slate-800 mb-1">1. ค้นหาบนกระดานตามหา</h4>
+                    <p class="text-[11px] text-slate-400">ตรวจสอบรายการล่าสุดที่ผู้อื่นเก็บได้ เพื่อดูสเตตัสลักษณะพิเศษ</p>
                 </div>
-                <div class="flex justify-center items-center z-20 transform rotate-90 lg:rotate-0 flex-shrink-0"><div class="w-8 h-8 bg-[#005c2e] text-white rounded-full flex items-center justify-center text-sm shadow-md font-mono">&gt;</div></div>
-                <!-- ขั้นตอนที่ 2 -->
-                <div class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition duration-300 flex flex-col items-center text-center relative w-full lg:w-1/3 h-[380px] justify-between flex-shrink-0">
-                    <span class="absolute top-4 left-4 bg-[#005c2e] text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm">02</span>
-                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="#005c2e" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25a2.25 2.25 0 0 1-2.25-2.25V5.25M19.5 5.25a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 5.25m15 0V15M3 5.25V15" /></svg></div></div>
-                    <div><h4 class="text-lg font-extrabold text-slate-800 mb-1">แจ้งของหาย</h4><p class="text-xs text-slate-500 leading-relaxed px-2">คลิกปุ่ม "ปุ่มรับของหาย"<br>และยืนยันกับแอดมิน</p></div>
-                    <div class="w-full border-t border-slate-100 pt-3"><span class="text-[10px] font-bold text-emerald-600 block">💡 TIPS</span><span class="text-[11px] text-slate-400 block px-1 mt-0.5">กรอกข้อมูลให้ครบถ้วน<br>เพื่อเพิ่มโอกาสในการติดตาม</span></div>
+                <div class="bg-white border p-6 rounded-3xl shadow-sm text-center">
+                    <span class="text-3xl block mb-3">📝</span>
+                    <h4 class="font-bold text-slate-800 mb-1">2. แจ้งข้อมูลพร้อมภาพ</h4>
+                    <p class="text-[11px] text-slate-400">กรอกรายละเอียดสถานที่ เวลา และแนบรูปหลักฐานของใช้ของคุณ</p>
                 </div>
-                <div class="flex justify-center items-center z-20 transform rotate-90 lg:rotate-0 flex-shrink-0"><div class="w-8 h-8 bg-[#005c2e] text-white rounded-full flex items-center justify-center text-sm shadow-md font-mono">&gt;</div></div>
-                <!-- ขั้นตอนที่ 3 -->
-                <div class="bg-white/90 backdrop-blur-sm border border-slate-100 rounded-[2rem] p-6 shadow-sm hover:shadow-md transition duration-300 flex flex-col items-center text-center relative w-full lg:w-1/3 h-[380px] justify-between flex-shrink-0">
-                    <span class="absolute top-4 left-4 bg-[#005c2e] text-white font-bold text-xs px-3 py-1.5 rounded-full shadow-sm">03</span>
-                    <div class="w-28 h-28 bg-emerald-50/50 rounded-full flex items-center justify-center mt-4"><div class="p-3 bg-white rounded-full border border-slate-100 shadow-sm"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg></div></div>
-                    <div><h4 class="text-lg font-extrabold text-slate-800 mb-1">รับคืน</h4><p class="text-xs text-slate-500 leading-relaxed px-2">รอการตรวจสอบจากเว็บไซต์<br>และรับของคืน</p></div>
-                    <div class="w-full border-t border-slate-100 pt-3"><span class="text-[10px] font-bold text-emerald-600 block">💡 TIPS</span><span class="text-[11px] text-slate-400 block px-1 mt-0.5">เตรียมหลักฐานการยืนยันตนเอง<br>เพื่อความรวดเร็วในการคืนของ</span></div>
+                <div class="bg-white border p-6 rounded-3xl shadow-sm text-center">
+                    <span class="text-3xl block mb-3">🤝</span>
+                    <h4 class="font-bold text-slate-800 mb-1">3. ติดต่อแอดมินรับคืน</h4>
+                    <p class="text-[11px] text-slate-400">พิมพ์แชทหรือถือบัตรยืนยันตัวตนติดต่อเพื่อพิสูจน์สิทธิ์และคืนของ</p>
                 </div>
-            </div>
-
-            <div class="max-w-5xl mx-auto bg-[#E8F5E9]/70 border border-emerald-100 py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-sm">
-                <span class="w-5 h-5 bg-emerald-600 text-white rounded-full flex items-center justify-center text-xs font-serif font-bold">i</span>
-                <p class="text-xs md:text-sm text-emerald-800 font-semibold text-center">หากมีคำถามเพิ่มเติม สามารถติดต่อเราได้ที่ปุ่ม “ติดต่อแอดมิน” บนหน้าแรกของเว็บไซต์</p>
             </div>
         </div>
 
-        <!-- ================= 📝 หน้าที่ 3: หน้าต่างแจ้งของหาย (ภาพ image_dca141.png) ================= -->
+        <!-- ================= 📝 PAGE 3: แจ้งของหาย (REPORT LOST VIEW) ================= -->
         <div id="report-lost-view" class="hidden opacity-0 scale-95 transition-all duration-300 space-y-4">
-            
-            <!-- Breadcrumbs -->
-            <div class="flex items-center gap-2 text-sm text-slate-500 px-2 select-none">
-                <span class="cursor-pointer hover:text-emerald-600 flex items-center gap-1" onclick="showMainDashboard()">🏠 หน้าแรก</span>
+            <div class="flex items-center gap-2 text-xs text-slate-500 px-2">
+                <span class="cursor-pointer hover:text-emerald-600" onclick="showMainDashboard()">🏠 หน้าแรก</span>
                 <span>&gt;</span>
                 <span class="text-emerald-600 font-semibold">แจ้งของหาย</span>
             </div>
 
-            <!-- กล่องหัวข้อหลัก "แจ้งของหาย" ตามแบบภาพ image_dca141.png -->
-            <div class="w-full bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-[#E8F5E9] text-[#007A3E] rounded-2xl flex items-center justify-center shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9z" />
-                        </svg>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-black text-slate-800">แจ้งของหาย</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">กรอกข้อมูลของรายการที่คุณทำหาย เพื่อให้เราช่วยติดตามและประกาศให้ผู้พบเจอ</p>
-                    </div>
-                </div>
-                <!-- ไอคอนกล่องลังขวาบน -->
-                <div class="hidden md:block pr-4">
-                    <div class="w-24 h-16 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border border-emerald-100 flex items-center justify-center relative shadow-inner">
-                        <span class="text-3xl">📦</span>
-                        <span class="absolute -bottom-1 -right-1 text-xl transform rotate-12">🔍</span>
-                    </div>
+            <div class="w-full bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex justify-between items-center">
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">แจ้งของหาย</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">กรอกข้อมูลเพื่อส่งคิวคำร้องให้แอดมินช่วยคัดกรองความปลอดภัย</p>
                 </div>
             </div>
 
-            <!-- ฟอร์มกรอกข้อมูลตามสไตล์ dca141 -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 <form id="lost-report-form" onsubmit="handleItemReport(event)" class="lg:col-span-2 bg-white border border-slate-100 rounded-3xl p-6 shadow-sm space-y-5">
-                    <div class="flex items-center gap-2 text-emerald-700 font-bold border-b border-slate-100 pb-2 mb-2 select-none">
-                        <span>📝</span>
-                        <h3>ข้อมูลรายการที่หาย</h3>
-                    </div>
-                    
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">ชื่อรายการที่หาย <span class="text-red-500">*</span></label>
-                        <input type="text" id="report-title" required placeholder="ระบุชื่อรายการที่หาย เช่น กระเป๋าสตางค์, โทรศัพท์มือถือ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ชื่อรายการที่ทำหาย <span class="text-red-500">*</span></label>
+                        <input type="text" id="report-title" required placeholder="ระบุ เช่น โทรศัพท์, กระเป๋าถือ" class="w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                     </div>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">หมวดหมู่ <span class="text-red-500">*</span></label>
-                            <select id="report-category" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">หมวดหมู่ <span class="text-red-500">*</span></label>
+                            <select id="report-category" required class="w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-xs text-slate-600 focus:outline-none">
                                 <option value="">เลือกหมวดหมู่</option>
-                                <option value="documents">เอกสารสำคัญ</option>
-                                <option value="electronics">อุปกรณ์อิเล็กทรอนิกส์</option>
-                                <option value="others">อื่นๆ</option>
+                                <option value="เอกสารสำคัญ">เอกสารสำคัญ</option>
+                                <option value="อุปกรณ์อิเล็กทรอนิกส์">อุปกรณ์อิเล็กทรอนิกส์</option>
+                                <option value="ของเล่น / ตุ๊กตา">ของเล่น / ตุ๊กตา</option>
+                                <option value="กระเป๋า / สัมภาระ">กระเป๋า / สัมภาระ</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">สถานที่หาย <span class="text-red-500">*</span></label>
-                            <input type="text" id="report-location" required placeholder="📍 ระบุสถานที่หายโดยละเอียด" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">สถานที่ทำหล่นหาย <span class="text-red-500">*</span></label>
+                            <input type="text" id="report-location" required placeholder="เช่น สนามบาส, โรงอาหาร" class="w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-xs text-slate-700 focus:outline-none">
                         </div>
                     </div>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">วันที่และเวลาที่หาย <span class="text-red-500">*</span></label>
-                            <input type="datetime-local" id="report-datetime" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">วันเวลาโดยประมาณ <span class="text-red-500">*</span></label>
+                            <input type="datetime-local" id="report-datetime" required class="w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-xs focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">สีของรายการ</label>
-                            <input type="text" id="report-color" placeholder="🟢 ระบุสีของรายการ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ลักษณะ/สีของสิ่งของ</label>
+                            <input type="text" id="report-color" placeholder="เช่น ตัวเคสสีฟ้ามีตำหนิ" class="w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-xs text-slate-700 focus:outline-none">
                         </div>
                     </div>
                     
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">รายละเอียดของรายการ</label>
-                        <textarea id="report-details" rows="3" maxlength="500" placeholder="อธิบายรายละเอียดเพิ่มเติม เช่น ยี่ห้อ รุ่น ลักษณะพิเศษ จุดสังเกต" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"></textarea>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
+                        <textarea id="report-details" rows="3" placeholder="ระบุรายละเอียดลักษณะพิเศษเพื่อให้ตรวจสอบง่ายขึ้น" class="w-full bg-slate-50 border rounded-xl px-4 py-2.5 text-xs text-slate-700 focus:outline-none"></textarea>
                     </div>
                     
-                    <!-- 📸 อัปโหลดและพรีวิวภาพถ่ายตามภาพต้นแบบ dca141 -->
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-1">รูปภาพประกอบ (ถ้ามี)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">แนบรูปถ่ายประกอบคำร้อง (ระบบบีบอัดภาพความปลอดภัย)</label>
                         <input type="file" id="report-file-input" accept="image/*" class="hidden" onchange="handleFormFileChange(event)">
-                        
-                        <div onclick="document.getElementById('report-file-input').click()" id="upload-container" class="w-full border-2 border-dashed border-emerald-200 bg-emerald-50/20 rounded-2xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-emerald-50/40 transition-all select-none">
-                            <span class="text-sm font-bold text-slate-700" id="upload-status-label">คลิกเพื่ออัปโหลดรูปภาพหรือเปิดกล้องถ่ายภาพ</span>
-                            
-                            <!-- โซนพรีวิวรูปภาพความละเอียดสูงเมื่ออัปโหลดเข้ามา -->
-                            <div id="image-preview-wrapper" class="hidden mt-2 w-full max-w-xs h-40 rounded-xl overflow-hidden border border-slate-200 bg-white relative">
-                                <img id="image-preview-img" src="" class="w-full h-full object-cover">
-                                <button type="button" onclick="event.stopPropagation(); removeSelectedFile();" class="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white rounded-full p-1.5 text-xs transition select-none">✕</button>
+                        <div onclick="document.getElementById('report-file-input').click()" id="upload-container" class="w-full border-2 border-dashed border-emerald-200 bg-emerald-50/10 rounded-2xl p-6 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-emerald-50/25 transition">
+                            <span class="text-xs font-bold text-slate-600" id="upload-status-label">คลิกเพื่อถ่ายรูปประกอบ หรือ อัปโหลดจากคลังภาพ</span>
+                            <div id="image-preview-wrapper" class="hidden mt-2 w-full max-w-xs h-40 rounded-xl overflow-hidden border bg-white relative">
+                                <img id="image-preview-img" src="" class="w-full h-full object-contain">
+                                <button type="button" onclick="event.stopPropagation(); removeSelectedFile();" class="absolute top-2 right-2 bg-black/75 hover:bg-black text-white rounded-full p-1.5 text-xs transition">✕</button>
                             </div>
                         </div>
                     </div>
                     
-                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4 border-t border-slate-100">
-                        <button type="button" onclick="showMainDashboard()" class="w-full sm:w-44 border border-slate-300 hover:bg-slate-50 py-2.5 rounded-xl text-sm font-bold shadow-sm transition">❌ Cancel ยกเลิก</button>
-                        <button type="submit" class="w-full sm:w-64 bg-[#007A3E] hover:bg-emerald-800 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">🚀 ส่งข้อมูลแจ้งของหาย</button>
+                    <div class="flex gap-4 pt-4 border-t border-slate-100 justify-center">
+                        <button type="button" onclick="showMainDashboard()" class="w-32 border py-2 rounded-xl text-xs font-bold transition">ยกเลิก</button>
+                        <button type="submit" class="w-48 bg-[#007A3E] hover:bg-emerald-800 text-white font-bold py-2 rounded-xl text-xs shadow-md transition">🚀 ส่งคำร้องแจ้งของหาย</button>
                     </div>
                 </form>
-                
-                <!-- คำแนะนำการแจ้งของหาย -->
-                <div class="space-y-4 select-none">
-                    <div class="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm space-y-5">
-                        <div class="flex items-center gap-2 text-emerald-700 font-black border-b border-slate-100 pb-2">
-                            <span>🛡️</span>
-                            <h3>คำแนะนำในการแจ้งของหาย</h3>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <span class="text-xl p-2 bg-emerald-50 text-emerald-700 rounded-xl">📄</span>
-                            <div>
-                                <h4 class="text-sm font-bold text-slate-800">กรอกข้อมูลให้ครบถ้วน</h4>
-                                <p class="text-xs text-slate-400 mt-0.5">ข้อมูลที่ครบถ้วนจะช่วยเพิ่มโอกาสในการติดตามได้เร็วมากยิ่งขึ้น</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <span class="text-xl p-2 bg-emerald-50 text-emerald-700 rounded-xl">📷</span>
-                            <div>
-                                <h4 class="text-sm font-bold text-slate-800">แนบรูปภาพที่ชัดเจน</h4>
-                                <p class="text-xs text-slate-400 mt-0.5">รูปภาพที่ชัดเจนของรายการจะช่วยให้ผู้พบเห็นสามารถระบุได้ง่ายขึ้น</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
 
-        <!-- ================= 📝 หน้าที่ 4: หน้าต่างตามหาเจ้าของ ================= -->
+        <!-- ================= 🔍 PAGE 4: กำลังตามหา (SEARCH & CLAIM VIEW) ================= -->
         <div id="search-lost-view" class="hidden opacity-0 scale-95 transition-all duration-300 space-y-4">
-            
-            <!-- Breadcrumbs -->
-            <div class="flex items-center gap-2 text-sm text-slate-500 px-2 select-none">
-                <span class="cursor-pointer hover:text-emerald-600 flex items-center gap-1" onclick="showMainDashboard()">🏠 หน้าแรก</span>
+            <div class="flex items-center gap-2 text-xs text-slate-500 px-2">
+                <span class="cursor-pointer hover:text-emerald-600" onclick="showMainDashboard()">🏠 หน้าแรก</span>
                 <span>&gt;</span>
-                <span class="text-[#00A859] font-medium">ตามหาเจ้าของ</span>
+                <span class="text-emerald-600 font-semibold">กำลังตามหา</span>
             </div>
 
-            <!-- หัวข้อกระดานตามหาเจ้าของ -->
             <div class="w-full bg-white border border-slate-100 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 bg-[#E8F5E9] text-[#007A3E] rounded-2xl flex items-center justify-center shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.604 10.604Z" /></svg>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-black text-slate-800">ตามหาเจ้าของ</h2>
-                        <p class="text-xs text-slate-400 mt-0.5">ค้นหาสิ่งของที่มีผู้พบเจอเพื่อติดต่อรับคืน</p>
-                    </div>
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">กำลังตามหา</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">ค้นหาสิ่งของที่พบล่าสุดในโรงเรียนเพื่อตรวจสอบและพิสูจน์กรรมสิทธิ์</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-                
-                <!-- ตัวกรองการค้นหา -->
                 <div class="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm space-y-4">
-                    <div class="flex justify-between items-center text-emerald-800 font-bold border-b border-slate-100 pb-2 select-none">
-                        <span class="flex items-center gap-1">📁 ตัวกรองการค้นหา</span>
+                    <span class="block text-xs font-bold text-emerald-800 border-b pb-2">📁 คัดกรองการค้นหา</span>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">ระบุคำค้นหา</label>
+                        <input type="text" id="filter-search-name" oninput="handleInstantSearch()" placeholder="ค้นหาชื่อของ, สถานที่..." class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-[11px] focus:outline-none text-slate-700">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">ค้นหาจากชื่อสิ่งของ</label>
-                        <div class="relative">
-                            <input type="text" id="filter-search-name" oninput="handleInstantSearch()" placeholder="เช่น กระเป๋า, โทรศัพท์, กุญแจ" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-3 pr-8 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white transition">
-                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">หมวดหมู่</label>
-                        <select id="filter-category" onchange="handleInstantSearch()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:bg-white">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">เลือกหมวดหมู่</label>
+                        <select id="filter-category" onchange="handleInstantSearch()" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-[11px] text-slate-600">
                             <option value="all">ทั้งหมด</option>
-                            <option value="documents">เอกสารสำคัญ</option>
-                            <option value="electronics">อุปกรณ์อิเล็กทรอนิกส์</option>
-                            <option value="others">อื่นๆ</option>
+                            <option value="เอกสารสำคัญ">เอกสารสำคัญ</option>
+                            <option value="อุปกรณ์อิเล็กทรอนิกส์">อุปกรณ์อิเล็กทรอนิกส์</option>
+                            <option value="ของเล่น / ตุ๊กตา">ของเล่น / ตุ๊กตา</option>
+                            <option value="กระเป๋า / สัมภาระ">กระเป๋า / สัมภาระ</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
                         </select>
                     </div>
-                    <button onclick="clearSearchFilters()" class="w-full border border-emerald-500 hover:bg-emerald-50 text-emerald-700 font-bold py-2 rounded-xl text-xs transition shadow-sm">
-                        🔄 ล้างตัวกรอง
+                </div>
+
+                <div class="lg:col-span-3 space-y-4">
+                    <span class="text-xs font-bold text-slate-700">พบบนบอร์ดทั้งหมด <span id="approved-items-count" class="text-emerald-600 font-black">0</span> รายการ</span>
+                    <div id="approved-items-container" class="space-y-4">
+                        <!-- รายการอนุมัติจะเรนเดอร์สะอาดที่นี่ -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 💎 PAGE 5: รายละเอียดสิ่งของตามหาเจาะลึก ================= -->
+        <div id="item-detail-view" class="hidden opacity-0 scale-95 transition-all duration-300 space-y-4">
+            <div class="flex items-center gap-2 text-xs text-slate-500 px-2">
+                <span class="cursor-pointer hover:text-emerald-600" onclick="showMainDashboard()">🏠 หน้าแรก</span>
+                <span>&gt;</span>
+                <span class="cursor-pointer hover:text-emerald-600" onclick="showSearchLostPage()">กำลังตามหา</span>
+                <span>&gt;</span>
+                <span class="text-emerald-600 font-semibold" id="detail-breadcrumb-title">รายละเอียดสิ่งของ</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 bg-white border border-slate-100 rounded-3xl p-6 shadow-sm space-y-6">
+                    <button onclick="showSearchLostPage()" class="bg-slate-50 hover:bg-slate-100 text-slate-600 font-bold px-4 py-2 rounded-xl text-xs flex items-center gap-2 transition border">
+                        ← กลับไปยังกำลังตามหา
+                    </button>
+
+                    <div class="w-full h-80 bg-slate-50 border rounded-3xl relative overflow-hidden flex items-center justify-center shadow-inner">
+                        <img id="detail-main-img" src="" class="w-full h-full object-contain">
+                        <span class="absolute top-4 left-4 bg-[#007A3E] text-white text-[10px] font-bold px-3 py-1 rounded-full shadow">กำลังตามหา</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="border-b pb-3">
+                            <h3 id="detail-item-title-bold" class="text-xl md:text-2xl font-black text-slate-800"></h3>
+                            <span class="text-[10px] text-slate-400 block mt-2">🕒 รายงานเข้าระบบโดยผู้ดูแลบอร์ดเพื่อประกาศช่วยตามหา</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="text-xs font-bold text-[#007A3E] block">⚙️ คุณสมบัติเฉพาะและรายละเอียด</span>
+                            <div class="border rounded-2xl overflow-hidden bg-slate-50/50 text-[11px] divide-y divide-slate-100">
+                                <div class="p-3.5 flex justify-between"><span class="text-slate-400">สถานที่ทำหล่นหาย</span><span class="font-bold text-slate-700" id="table-location"></span></div>
+                                <div class="p-3.5 flex justify-between"><span class="text-slate-400">วันเวลาโดยประมาณ</span><span class="font-bold text-slate-700" id="table-date"></span></div>
+                                <div class="p-3.5 flex justify-between"><span class="text-slate-400">หมวดหมู่ของ</span><span class="font-bold text-slate-700" id="table-category"></span></div>
+                                <div class="p-3.5 flex justify-between"><span class="text-slate-400">ลักษณะ/สีสิ่งของ</span><span class="font-bold text-slate-700" id="table-features"></span></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex gap-3 text-[11px] text-amber-800 leading-relaxed">
+                            <span class="text-lg">🔒</span>
+                            <div>
+                                <strong class="block mb-0.5">การตรวจสอบพิสูจน์สิทธิ์ความปลอดภัย</strong>
+                                หากสิ่งนี้เป็นของท่านจริง กรุณาติดต่อพูดคุยกับผู้ดูแลระบบพร้อมนำรายละเอียดสิทธิหลักฐานมาติดต่อรับมอบคืนด้วยความบริสุทธิ์ใจค่ะ
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm space-y-4">
+                        <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1.5 border-b pb-2">
+                            <span>💬</span> ความคิดเห็นในโพสต์นี้ (<span id="detail-comments-count">0</span>)
+                        </h4>
+                        
+                        <div class="space-y-2">
+                            <textarea id="comment-input" rows="2" maxlength="500" placeholder="มีเบาะแสเพิ่มเติม แสดงความเห็นในโพสต์นี้ได้ทันที..." class="w-full bg-slate-50 border rounded-xl p-3 text-xs focus:outline-none text-slate-700"></textarea>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400">
+                                <span>เผยแพร่ทันทีโดยไม่ต้องผ่านระบบอนุมัติแอดมิน</span>
+                                <button onclick="postComment()" class="bg-[#007A3E] hover:bg-emerald-800 text-white font-bold px-4 py-1.5 rounded-lg shadow-sm transition">ส่งเบาะแส</button>
+                            </div>
+                        </div>
+
+                        <div id="comments-list-box" class="space-y-3 pt-2 max-h-60 overflow-y-auto">
+                            <!-- คอมเมนต์จำแนกรายโพสต์ -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 🌳 FOOTER ================= -->
+    <footer class="w-full bg-white border-t border-slate-100 mt-20 py-10 relative z-10 select-none">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-slate-500">
+            <div class="space-y-2.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl font-black text-[#00A859]">BTO</span>
+                    <span class="text-[9px] font-bold text-emerald-600 uppercase tracking-widest font-mono">Back To Owner</span>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed max-w-xs">
+                    ระบบติดตามและคืนสิ่งของที่หล่นหายเพื่อสร้างความปลอดภัยและความโปร่งใสในสถานศึกษาอย่างซื่อสัตย์
+                </p>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="wipeOutAllCacheData()" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-extrabold px-3 py-1.5 rounded-xl text-[10px] transition">
+                        🔄 รีเซ็ตระบบและล้างข้อมูลจำลอง
                     </button>
                 </div>
+                <p class="text-[10px] text-slate-300 pt-1">© 2026 BTO - Back To Owner. All rights reserved.</p>
+            </div>
 
-                <!-- พื้นที่เรนเดอร์สิ่งของที่อนุมัติแบบ Dynamic -->
-                <div class="lg:col-span-2 space-y-4">
-                    <div class="flex justify-between items-center px-2 select-none">
-                        <span class="text-sm font-bold text-slate-700">พบรายการทั้งหมด <span id="approved-items-count" class="text-emerald-600 font-black">0</span> รายการ</span>
-                        <select class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-600 shadow-sm">
-                            <option>เรียงล่าสุด</option>
-                        </select>
-                    </div>
+            <div class="space-y-2.5">
+                <h4 class="text-xs font-bold text-slate-800">ผู้พัฒนา</h4>
+                <p class="text-[11px] leading-relaxed">
+                    นักเรียนชั้นมัธยมศึกษาปีที่ 6/5<br>
+                    โรงเรียนตัวอย่างวิทยา<br>
+                    ปีการศึกษา 2568
+                </p>
+            </div>
 
-                    <div id="approved-items-container" class="space-y-4">
-                        <!-- ถูกวาดแบบไดนามิกที่นี่ -->
-                    </div>
+            <div class="space-y-2.5">
+                <h4 class="text-xs font-bold text-slate-800">ติดต่อระบบช่วยเหลือ</h4>
+                <div class="space-y-1.5 text-[11px]">
+                    <p>✉ bto.support@example.com</p>
+                    <p>📞 02-123-4567</p>
                 </div>
-
-                <!-- ขั้นตอนการรับคืน -->
-                <div class="space-y-4 select-none">
-                    <div class="bg-white border border-slate-100 rounded-3xl p-5 shadow-sm space-y-4">
-                        <div class="flex items-center gap-2 text-emerald-700 font-black border-b border-slate-100 pb-2">
-                            <span>📋</span><h3>ขั้นตอนการรับคืน</h3>
-                        </div>
-                        <div class="flex items-start gap-3 pl-3 relative">
-                            <span class="w-4 h-4 bg-emerald-600 rounded-full flex items-center justify-center text-[9px] text-white font-bold">✓</span>
-                            <div><h4 class="text-xs font-bold text-slate-800">ติดต่อรับคืนได้ทันที</h4><p class="text-[10px] text-slate-400 mt-0.5">เมื่อเห็นสิ่งของที่แอดมินอนุมัติผ่านระบบกระดานกลางแล้ว</p></div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
         </div>
+    </footer>
 
-    </div>
-
-    <!-- ================= 💎 หน้าต่างป๊อปอัปรายละเอียดสิ่งของ ================= -->
-    <div id="item-detail-modal" class="hidden fixed inset-0 w-full h-full bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-        <div class="bg-white rounded-[2rem] w-full max-w-xl shadow-2xl border border-slate-100 overflow-hidden transform scale-95 opacity-0 transition-all duration-300 flex flex-col">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center select-none">
-                <span class="text-emerald-800 font-extrabold text-base">📦 รายละเอียดสิ่งของที่พบ</span>
-                <button onclick="closeItemDetailModal()" class="text-slate-400 hover:text-slate-600 text-lg font-mono font-bold focus:outline-none">✕</button>
-            </div>
-            <div class="p-6 space-y-5 overflow-y-auto max-h-[75vh]">
-                <div class="w-full h-48 bg-gradient-to-br from-slate-100 to-slate-200 border border-slate-200 rounded-2xl flex flex-col items-center justify-center relative select-none">
-                    <span id="modal-item-icon" class="text-6xl">📦</span>
-                </div>
-                <div class="space-y-3.5">
-                    <div>
-                        <span class="text-[11px] font-bold text-slate-400 block uppercase">ชื่อสิ่งของที่พบ</span>
-                        <h4 id="modal-item-title" class="text-xl font-black text-slate-800"></h4>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4 border-t border-b border-slate-100 py-3">
-                        <div><span class="text-[11px] font-bold text-slate-400">📍 สถานที่พบเจอ</span><p id="modal-item-location" class="text-xs font-bold text-slate-700 mt-0.5"></p></div>
-                        <div><span class="text-[11px] font-bold text-slate-400">📅 วันและเวลาที่พบ</span><p id="modal-item-time" class="text-xs font-bold text-slate-700 mt-0.5"></p></div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div><span class="text-[11px] font-bold text-slate-400">🗂️ หมวดหมู่สิ่งของ</span><p id="modal-item-category" class="text-xs font-medium text-slate-600 mt-0.5"></p></div>
-                        <div><span class="text-[11px] font-bold text-slate-400">🟢 สีของสิ่งของ</span><p id="modal-item-color" class="text-xs font-medium text-slate-600 mt-0.5"></p></div>
-                    </div>
-                    <div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5">
-                        <span class="text-[11px] font-bold text-slate-400 block">📝 รายละเอียดเพิ่มเติม</span>
-                        <p id="modal-item-desc" class="text-xs text-slate-600 leading-relaxed mt-1"></p>
-                    </div>
-                </div>
-            </div>
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-end items-center gap-3">
-                <button onclick="closeItemDetailModal()" class="w-full sm:w-32 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold py-2 rounded-xl text-xs transition">❌ ปิดหน้าต่าง</button>
-                <button onclick="handleClaimItem()" class="w-full sm:w-48 bg-[#007A3E] text-white font-bold py-2 rounded-xl text-xs shadow transition">🤝 ปุ่มรับของคืน</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- กล่องแชทสดติดต่อแอดมินหลังบ้าน -->
+    <!-- ================= 💬 REALTIME PRIVATE CHAT WIDGET ================= -->
     <div id="chat-widget" class="hidden fixed bottom-6 right-6 w-80 h-96 bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 flex flex-col justify-between z-50">
-        <div class="p-3 bg-slate-950 rounded-t-2xl font-bold text-sm text-indigo-400 border-b border-slate-800 flex justify-between items-center">
-            <span class="flex items-center gap-2 select-none">
-                <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                <span>💬 ติดต่อผู้ดูแลระบบ</span>
+        <div class="p-3 bg-slate-950 rounded-t-2xl font-bold text-xs text-emerald-400 border-b border-slate-800 flex justify-between items-center">
+            <span class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
+                <span>💬 ติดต่อแอดมินหลังบ้าน</span>
             </span>
-            <button onclick="toggleChatWidget()" class="text-slate-400 hover:text-white font-mono focus:outline-none">X</button>
+            <button onclick="toggleChatWidget()" class="text-slate-400 hover:text-white font-mono">✕</button>
         </div>
         <div id="chat-box" class="flex-1 p-3 overflow-y-auto space-y-2 text-xs bg-slate-900/40 text-slate-100"></div>
         <div class="p-2 border-t border-slate-700 bg-slate-800 flex gap-1">
             <input type="text" id="chat-input" placeholder="พิมพ์ข้อความ..." class="w-full bg-slate-900 border-none rounded-lg p-2 text-xs text-white focus:outline-none" onkeypress="if(event.key === 'Enter') sendChat()">
-            <button onclick="sendChat()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-4 rounded-lg transition font-bold">ส่ง</button>
+            <button onclick="sendChat()" class="bg-[#007A3E] hover:bg-emerald-700 text-white text-xs px-4 rounded-lg transition font-bold">ส่ง</button>
         </div>
     </div>
 
-    <!-- 🛑 หน้าต่างระงับการใช้งานบัญชี (Suspension Overlay Modal) ดีไซน์พรีเมียมส่วนกลาง -->
-    <div id="suspension-overlay-modal" class="hidden fixed inset-0 w-full h-full bg-black/85 backdrop-blur-md z-[1000] flex items-center justify-center p-4 select-none">
-        <div class="bg-white rounded-[2.5rem] w-full max-w-md shadow-2xl border-2 border-red-200 overflow-hidden text-center p-8 space-y-5">
-            <div class="w-20 h-20 bg-red-50 text-red-600 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner">
-                🚫
-            </div>
-            <div class="space-y-2">
-                <h3 class="text-xl font-black text-slate-900">บัญชีนี้ถูกระงับการใช้งาน!</h3>
-                <p id="suspension-reason-text" class="text-xs text-slate-500 leading-relaxed px-2">
-                    บัญชีของคุณถูกตรวจสอบพบพฤติกรรมละเมิดกฎความปลอดภัย และถูกระงับการเข้าถึงชั่วคราวโดยผู้ดูแลระบบ
-                </p>
-            </div>
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-[11px] text-slate-400">
-                หากเกิดข้อผิดพลาด กรุณาเตรียมรหัสนักเรียนและติดต่อฝ่ายพัฒนาความปลอดภัยเพื่อพิจารณาปลดล็อกบัญชีค่ะ
-            </div>
-            <button onclick="logoutForce()" class="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold py-3 rounded-xl transition shadow">
-                ยอมรับและออกจากระบบทันที
-            </button>
-        </div>
+    <!-- ================= 💡 PREMIUM USER TOAST NOTIFICATION ================= -->
+    <div id="user-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl z-[200] transition duration-300 flex items-center gap-2 border border-slate-800">
+        <span id="toast-icon">💡</span>
+        <span id="toast-text"></span>
     </div>
 
-    <!-- 💡 ระบบ Toast แจ้งเตือนสเปเชียลแบบไม่มี alert() -->
-    <div id="user-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-6 py-3.5 rounded-full shadow-2xl z-[200] transition duration-300 flex items-center gap-2 border border-slate-800">
-        <span id="toast-icon" class="text-emerald-400">💡</span>
-        <span id="toast-text">ข้อความแจ้งเตือนความปลอดภัย</span>
-    </div>
-
-    <!-- ================= 📜 JAVASCRIPT LOGIC ================= -->
+    <!-- ================= 📜 JAVASCRIPT LOGIC SYSTEM ================= -->
     <script>
         const BACKEND_URL = "http://localhost:3000";
-        const userEmail = localStorage.getItem('userEmail') || "guest@gemini.com"; 
+        let userEmail = localStorage.getItem('userEmail') || ""; 
         let socket;
-        let selectedFileBase64 = ""; // ตัวแปรสำหรับจัดเก็บตัวอย่างรูปภาพ
+        let selectedFileBase64 = ""; 
+
+        let activeSlideSetIndex = 0;
+        let itemsInSlide = [];
+        let slideIntervalTimer = null;
+        let activeItemDetailData = null; 
 
         document.addEventListener("DOMContentLoaded", () => {
+            checkUserAuth();
             renderApprovedItems();
             initSocketConnection();
+            initSlideshow();
         });
 
+        function checkUserAuth() {
+            const badge = document.getElementById('header-user-badge');
+            if (badge) badge.innerText = `👤 ${userEmail}`;
+        }
+
         function initSocketConnection() {
-            socket = io(BACKEND_URL);
+            if (!userEmail) return;
+            try {
+                socket = io(BACKEND_URL);
+                socket.on('connect', () => {
+                    socket.emit('register_user', userEmail);
+                });
 
-            socket.on('connect', () => {
-                console.log('📡 [เชื่อมต่อเซิร์ฟเวอร์]: สำเร็จด้วย Socket ID:', socket.id);
-                socket.emit('register_user', userEmail);
-            });
+                socket.on('item_approved_broadcast', () => {
+                    renderApprovedItems();
+                    initSlideshow();
+                    if (activeItemDetailData) {
+                        renderComments();
+                    }
+                });
+                
+                socket.on('receive_private_message', (data) => {
+                    if (data.receiver.toLowerCase().trim() === userEmail.toLowerCase().trim() && data.sender.toLowerCase().trim() === 'admin@system.com') {
+                        appendChatMsg(data.sender, data.message, false);
+                    }
+                });
 
-            // ดักสัญญานเมื่อแอดมินอนุมัติของเพื่อให้กระดานอัปเดตแบบไร้ดีเลย์
-            socket.on('item_approved_broadcast', () => {
-                showUserToast('✨ บอร์ดประกาศได้รับการอัปเดตสิ่งของชิ้นใหม่แล้ว!', '📢');
-                renderApprovedItems();
-            });
+                socket.on('force_logout_notification', (data) => {
+                    showUserToast(data.reason, "⚠️");
+                    setTimeout(() => { logout(); }, 3000);
+                });
+
+            } catch (err) {
+                console.warn("ไม่สามารถติดต่อ WebSocket ได้ ทำงานในออฟไลน์โหมด");
+            }
+        }
+
+        function initSlideshow() {
+            itemsInSlide = JSON.parse(localStorage.getItem('approved_items')) || [];
+            activeSlideSetIndex = 0;
+            renderSlideSet();
+
+            if (slideIntervalTimer) clearInterval(slideIntervalTimer);
+            slideIntervalTimer = setInterval(() => {
+                nextSlide();
+            }, 20000); 
+        }
+
+        function renderSlideSet() {
+            const container = document.getElementById('slides-container');
+            const dotsContainer = document.getElementById('slide-dots');
+            if (!container) return;
+
+            const cardsPerPage = 4;
+            const totalSets = Math.ceil(itemsInSlide.length / cardsPerPage) || 1;
             
-            socket.on('receive_private_message', (data) => {
-                const incomingSender = data.sender.toLowerCase().trim();
-                const incomingReceiver = data.receiver.toLowerCase().trim();
-                const currentMe = userEmail.toLowerCase().trim();
+            dotsContainer.innerHTML = "";
+            for (let i = 0; i < totalSets; i++) {
+                const dotClass = i === activeSlideSetIndex 
+                    ? "w-2.5 h-2.5 bg-emerald-600 rounded-full cursor-pointer transition-all" 
+                    : "w-2 h-2 bg-slate-200 rounded-full cursor-pointer hover:bg-slate-300 transition-all";
+                dotsContainer.insertAdjacentHTML('beforeend', `<span onclick="jumpToSlide(${i})" class="${dotClass}"></span>`);
+            }
 
-                if (incomingSender === "admin@system.com" && incomingReceiver === currentMe) {
-                    appendChatMsg(data.sender, data.message, false);
-                }
+            const startIndex = activeSlideSetIndex * cardsPerPage;
+            const itemsToRender = itemsInSlide.slice(startIndex, startIndex + cardsPerPage);
+
+            if (itemsToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-4 text-center py-12 text-slate-400 border border-slate-200 border-dashed rounded-3xl bg-slate-50/50">
+                        <span class="text-3xl block mb-2">📭</span>
+                        <p class="text-xs font-bold">ไม่มีรายการแจ้งของหายในช่องประกาศข่าวสารขณะนี้</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = itemsToRender.map(item => {
+                const imageEl = (item.icon && (item.icon.startsWith('http') || item.icon.startsWith('data:')))
+                    ? item.icon : "https://placehold.co/600x400/E8F5E9/007A3E?text=Lost+Report";
+
+                return `
+                    <div onclick="showItemDetailPage(${JSON.stringify(item).replace(/"/g, '&quot;')})" class="bg-white border rounded-3xl overflow-hidden shadow-sm hover:shadow-md cursor-pointer transition duration-300 flex flex-col justify-between h-full group">
+                        <div class="relative w-full h-40 overflow-hidden bg-slate-50 flex items-center justify-center">
+                            <img src="${imageEl}" class="w-full h-full object-contain group-hover:scale-105 transition duration-500">
+                            <span class="absolute top-2 left-2 bg-emerald-100 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full">กำลังตามหา</span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div class="space-y-1">
+                                <h4 class="text-xs font-bold text-slate-800 truncate">${item.title}</h4>
+                                <p class="text-[10px] text-slate-400 flex items-center gap-1">📍 ${item.location}</p>
+                            </div>
+                            <p class="text-[9px] text-slate-400 pt-1 border-t">📅 ${item.time}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function changeSlideWithTransition(nextIndex) {
+            const container = document.getElementById('slides-container');
+            if (!container) return;
+
+            container.classList.add('fade-out');
+            setTimeout(() => {
+                activeSlideSetIndex = nextIndex;
+                renderSlideSet();
+                container.classList.remove('fade-out');
+                container.classList.add('fade-in');
+            }, 300);
+        }
+
+        function nextSlide() {
+            const cardsPerPage = 4;
+            const totalSets = Math.ceil(itemsInSlide.length / cardsPerPage) || 1;
+            let nextIndex = activeSlideSetIndex + 1;
+            if (nextIndex >= totalSets) nextIndex = 0;
+            changeSlideWithTransition(nextIndex);
+        }
+
+        function prevSlide() {
+            const cardsPerPage = 4;
+            const totalSets = Math.ceil(itemsInSlide.length / cardsPerPage) || 1;
+            let prevIndex = activeSlideSetIndex - 1;
+            if (prevIndex < 0) prevIndex = totalSets - 1;
+            changeSlideWithTransition(prevIndex);
+        }
+
+        function jumpToSlide(index) {
+            changeSlideWithTransition(index);
+        }
+
+        function showItemDetailPage(item) {
+            activeItemDetailData = item;
+            hideAllViews();
+
+            const view = document.getElementById('item-detail-view');
+            view.classList.remove('hidden');
+            setTimeout(() => { 
+                view.classList.remove('opacity-0', 'scale-95'); 
+                view.classList.add('opacity-100', 'scale-100'); 
+            }, 50);
+
+            document.getElementById('detail-breadcrumb-title').innerText = item.title;
+            document.getElementById('detail-item-title-bold').innerText = item.title;
+
+            document.getElementById('table-location').innerText = item.location || 'ไม่ระบุ';
+            document.getElementById('table-date').innerText = item.time || 'ไม่ระบุ';
+            document.getElementById('table-category').innerText = item.category || 'อื่นๆ';
+            document.getElementById('table-features').innerText = `${item.desc || 'ไม่มี'} (สี/สเตตัสลักษณะ: ${item.color || 'ไม่ระบุ'})`;
+
+            const mainImgUrl = (item.icon && (item.icon.startsWith('http') || item.icon.startsWith('data:'))) 
+                ? item.icon : "https://placehold.co/600x400/E8F5E9/007A3E?text=Lost+Report";
+
+            document.getElementById('detail-main-img').src = mainImgUrl;
+
+            renderComments();
+            window.scrollTo(0, 0);
+        }
+
+        function renderComments() {
+            const commentsBox = document.getElementById('comments-list-box');
+            if (!commentsBox) return;
+
+            let allComments = JSON.parse(localStorage.getItem('gemini_comments')) || {};
+            const key = activeItemDetailData ? activeItemDetailData.title : 'default';
+            const comments = allComments[key] || [];
+
+            document.getElementById('detail-comments-count').innerText = comments.length;
+
+            if (comments.length === 0) {
+                commentsBox.innerHTML = `
+                    <p class="text-[11px] text-slate-400 italic text-center py-4">ยังไม่มีความคิดเห็นหรือเบาะแสเกี่ยวกับสิ่งของชิ้นนี้</p>
+                `;
+                return;
+            }
+
+            commentsBox.innerHTML = comments.map(c => `
+                <div class="bg-slate-50 border rounded-xl p-3 space-y-1">
+                    <div class="flex justify-between items-center text-[10px]">
+                        <span class="font-bold text-slate-800 flex items-center gap-1">👤 ${c.name}</span>
+                        <span class="text-slate-400">${c.time}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed pl-4">${c.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function postComment() {
+            const input = document.getElementById('comment-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            let allComments = JSON.parse(localStorage.getItem('gemini_comments')) || {};
+            const key = activeItemDetailData ? activeItemDetailData.title : 'default';
+
+            if (!allComments[key]) allComments[key] = [];
+
+            allComments[key].push({
+                id: "com-" + Date.now(),
+                name: userEmail,
+                text: msg,
+                time: "วันนี้ เวลา " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + " น."
             });
 
-            // 🛡️ ดักสัญญาณการระงับความปลอดภัยบัญชีแบบเรียลไทม์
-            socket.on('force_logout_notification', (data) => {
-                const reasonText = document.getElementById('suspension-reason-text');
-                if (reasonText) {
-                    reasonText.innerText = data.reason || "บัญชีของคุณโดนสั่งล็อกพิจารณาความปลอดภัยชั่วคราวชิ้นล่าสุดเนื่องจากการทำผิดกฎระบบ";
-                }
-                const suspModal = document.getElementById('suspension-overlay-modal');
-                if (suspModal) suspModal.classList.remove('hidden');
-            });
+            localStorage.setItem('gemini_comments', JSON.stringify(allComments));
+            input.value = "";
+            
+            if (socket) socket.emit('item_approved_broadcast', {});
+
+            renderComments();
+            showUserToast("โพสต์ความเห็นสำเร็จแล้ว!", "💬");
         }
 
         function handleFormFileChange(e) {
@@ -520,14 +644,41 @@
 
             const reader = new FileReader();
             reader.onload = function(event) {
-                selectedFileBase64 = event.target.result;
+                const img = new Image();
+                img.onload = function() {
+                    // จำกัดความละเอียดสูงสุดที่ 500px เพื่อจำกัดพื้นที่ LocalStorage ให้ปลอดภัยแบบ 100%
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 500;
+                    const MAX_HEIGHT = 500;
+                    let width = img.width;
+                    let height = img.height;
 
-                // ซ่อนคำเตือนเดิม และเปิดกล่องแสดงพรีเวิร์สรูปภาพ
-                document.getElementById('upload-status-label').classList.add('hidden');
-                document.getElementById('image-preview-wrapper').classList.remove('hidden');
-                document.getElementById('image-preview-img').src = selectedFileBase64;
-                
-                showUserToast('📷 เพิ่มรูปภาพประกอบเข้าสู่แบบฟอร์มแล้ว', '✅');
+                    if (width > height) {
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                    } else {
+                        if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // บีบอัดไฟล์ JPEG ให้มีขนาดเบาบางระดับ 20KB-30KB
+                    selectedFileBase64 = canvas.toDataURL('image/jpeg', 0.7);
+
+                    document.getElementById('upload-status-label').classList.add('hidden');
+                    document.getElementById('image-preview-wrapper').classList.remove('hidden');
+                    document.getElementById('image-preview-img').src = selectedFileBase64;
+                    showUserToast('📷 แนบรูปภาพประกอบคำร้องเรียบร้อย (บีบอัดขนาดแล้ว)', '✅');
+                };
+                img.src = event.target.result;
             };
             reader.readAsDataURL(file);
         }
@@ -537,7 +688,6 @@
             document.getElementById('report-file-input').value = "";
             document.getElementById('image-preview-wrapper').classList.add('hidden');
             document.getElementById('upload-status-label').classList.remove('hidden');
-            showUserToast('🧹 นำรูปภาพประกอบออกจากคำร้องแล้ว', '💡');
         }
 
         async function handleItemReport(e) {
@@ -548,7 +698,7 @@
             const location = document.getElementById('report-location').value.trim();
             const datetimeInput = document.getElementById('report-datetime').value;
             const color = document.getElementById('report-color').value.trim() || "ไม่ระบุ";
-            const desc = document.getElementById('report-details').value.trim() || "ไม่มีรายละเอียดเพิ่มเติม";
+            const desc = document.getElementById('report-details').value.trim() || "ไม่มี";
 
             let formattedTime = "ไม่ระบุเวลา";
             if (datetimeInput) {
@@ -557,14 +707,7 @@
             }
 
             const payload = {
-                title,
-                location,
-                time: formattedTime,
-                category,
-                color,
-                desc,
-                imageUrl: selectedFileBase64,
-                sender: userEmail
+                title, location, time: formattedTime, category, color, desc, imageUrl: selectedFileBase64 || "", sender: userEmail
             };
 
             try {
@@ -575,71 +718,27 @@
                 });
 
                 if (res.ok) {
-                    showUserToast('🚀 ยื่นเรื่องคำร้องสำเร็จ! รอแอดมินตรวจสอบก่อนปล่อยบอร์ดจริงค่ะ', '🔒');
-                    
+                    showUserToast('🚀 ยื่นคำร้องแจ้งของหายสำเร็จ! รอแอดมินหลังบ้านอนุมัติคัดกรอง', '🔍');
                     document.getElementById('lost-report-form').reset();
                     removeSelectedFile();
-                    
-                    setTimeout(() => {
-                        showMainDashboard();
-                    }, 1500);
+                    setTimeout(() => { showSearchLostPage(); }, 1200);
                 } else {
-                    showUserToast('❌ เกิดข้อผิดพลาดในการยื่นคำร้องต่อแอดมิน', '⚠️');
+                    throw new Error("Server error response");
                 }
             } catch (err) {
-                showUserToast('❌ ไม่สามารถติดต่อสื่อสารกับฐานข้อมูลหลังบ้านได้', '⚠️');
+                let lostReports = JSON.parse(localStorage.getItem('pending_lost_reports')) || [];
+                lostReports.unshift({
+                    id: `lost-${Date.now()}`,
+                    title, location, time: formattedTime, category, color, desc, imageUrl: selectedFileBase64 || "", sender: userEmail
+                });
+                localStorage.setItem('pending_lost_reports', JSON.stringify(lostReports));
+                showUserToast('🚀 ยื่นคำร้องสำเร็จในโหมดจำลองออฟไลน์', '🔍');
+                
+                document.getElementById('lost-report-form').reset();
+                removeSelectedFile();
+                setTimeout(() => { showSearchLostPage(); }, 1200);
             }
         }
-
-        async function loadChatHistory() {
-            const box = document.getElementById('chat-box');
-            box.innerHTML = `<p class="text-slate-500 italic text-center text-[10px] py-4">กำลังดึงประวัติการสนทนาความปลอดภัย...</p>`;
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/chats/${userEmail}`);
-                if (res.ok) {
-                    const history = await res.json();
-                    box.innerHTML = "";
-                    if (history.length === 0) {
-                        box.innerHTML = `<p class="text-slate-500 italic text-center mt-4">ไม่มีประวัติการสนทนาก่อนหน้า พิมพ์ส่งคำถามหาแอดมินระบบได้เลยค่ะ</p>`;
-                    } else {
-                        history.forEach(chat => {
-                            const isMe = chat.sender.toLowerCase().trim() === userEmail.toLowerCase().trim();
-                            appendChatMsg(chat.sender, chat.message, isMe);
-                        });
-                    }
-                }
-            } catch (err) {
-                box.innerHTML = `<p class="text-red-400 italic text-center">สัญญาณโหลดแชทล่าช้า กรุณาลองใหม่อีกครั้ง</p>`;
-            }
-        }
-
-        function sendChat() {
-            const input = document.getElementById('chat-input');
-            const msg = input.value.trim();
-            if (!msg) return;
-
-            appendChatMsg(userEmail, msg, true);
-            socket.emit('send_private_message', { 
-                sender: userEmail, 
-                receiver: "admin@system.com", 
-                message: msg 
-            });
-            input.value = "";
-        }
-
-        function appendChatMsg(sender, message, isMe) {
-            const box = document.getElementById('chat-box');
-            if (!box) return;
-            const msgHtml = `<div class="p-2.5 rounded-xl max-w-[85%] text-xs ${isMe ? 'bg-indigo-600 text-white ml-auto rounded-tr-none' : 'bg-slate-700 text-slate-100 rounded-tl-none'} mb-1.5 break-words shadow-sm">${message}</div>`;
-            box.insertAdjacentHTML('beforeend', msgHtml);
-            box.scrollTop = box.scrollHeight;
-        }
-
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'approved_items') {
-                renderApprovedItems();
-            }
-        });
 
         function renderApprovedItems() {
             const container = document.getElementById('approved-items-container');
@@ -650,43 +749,33 @@
             
             if (items.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white border border-slate-200 border-dashed rounded-3xl p-12 text-center text-slate-400 select-none">
-                        <div class="text-4xl mb-2">📭</div>
-                        <span class="text-sm font-bold block text-slate-500">ไม่มีสิ่งของในกระดานสาธารณะขณะนี้</span>
-                        <span class="text-xs text-slate-400 block mt-1">สิ่งของที่ผู้พบเจอส่งมาจะปรากฏที่นี่หลังจากผ่านการอนุมัติจากแอดมิน</span>
+                    <div class="bg-white border border-slate-200 border-dashed rounded-3xl p-12 text-center text-slate-400">
+                        <span class="text-3xl block mb-2">📭</span>
+                        <span class="text-sm font-bold block text-slate-500">ไม่มีรายการกำลังประกาศบนบอร์ดในขณะนี้</span>
                     </div>
                 `;
                 return;
             }
             
-            container.innerHTML = '';
-            items.forEach((item, index) => {
-                // หากไอคอนเป็น Base64 Image ให้แสดงผลรูปแทน หรือถ้าเป็นอิโมจิก็เรนเดอร์ปกติ
-                const imageEl = (item.icon && item.icon.startsWith('data:')) 
-                    ? `<img src="${item.icon}" class="w-full h-full object-cover">`
-                    : `<span class="text-3xl">${item.icon || '📦'}</span>`;
+            container.innerHTML = items.map(item => {
+                const imageEl = (item.icon && (item.icon.startsWith('http') || item.icon.startsWith('data:'))) 
+                    ? `<img src="${item.icon}" class="w-full h-full object-contain">` : `<span class="text-3xl">📦</span>`;
 
-                const itemHtml = `
-                    <div class="bg-white border border-slate-100 rounded-3xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-md transition duration-200 animate-fade-in">
+                return `
+                    <div class="bg-white border rounded-3xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-md transition">
                         <div class="flex items-center gap-4 w-full sm:w-auto">
-                            <div class="w-20 h-20 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm overflow-hidden flex-shrink-0">${imageEl}</div>
+                            <div class="w-16 h-16 bg-slate-50 border rounded-2xl flex items-center justify-center overflow-hidden shrink-0">${imageEl}</div>
                             <div>
-                                <div class="flex items-center gap-2">
-                                    ${index === 0 ? '<span class="bg-[#E8F5E9] text-emerald-700 text-[10px] font-black px-2 py-0.5 rounded-full select-none">ใหม่ล่าสุด</span>' : ''}
-                                    <h3 class="text-base font-bold text-slate-800">${item.title}</h3>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-1">📍 ${item.location}</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">📅 พบเมื่อ ${item.time}</p>
+                                <h3 class="text-xs font-bold text-slate-800">${item.title}</h3>
+                                <p class="text-[10px] text-slate-400 mt-1">📍 ${item.location} • 📅 พบช่วง: ${item.time}</p>
                             </div>
                         </div>
-                        <div class="flex flex-row sm:flex-col items-center sm:items-end gap-2 w-full sm:w-auto justify-end">
-                            <span class="bg-slate-100 text-slate-500 text-[10px] px-2.5 py-1 rounded-md whitespace-nowrap select-none">${item.category}</span>
-                            <button onclick="openItemDetailModal('${item.title}', '${item.location}', '${item.time}', '${item.category}', '${item.color}', '${item.desc}', '${item.icon}')" class="bg-[#007A3E] hover:bg-[#005c2e] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">ดูรายละเอียด</button>
+                        <div class="flex items-center gap-2 justify-end w-full sm:w-auto">
+                            <button onclick="showItemDetailPage(${JSON.stringify(item).replace(/"/g, '&quot;')})" class="bg-[#007A3E] hover:bg-[#005c2e] text-white text-[10px] font-bold px-4 py-2 rounded-xl transition">ดูรายละเอียด</button>
                         </div>
                     </div>
                 `;
-                container.insertAdjacentHTML('beforeend', itemHtml);
-            });
+            }).join('');
         }
 
         function handleInstantSearch() {
@@ -697,15 +786,8 @@
             let items = JSON.parse(localStorage.getItem('approved_items')) || [];
             
             const filtered = items.filter(item => {
-                const matchName = item.title.toLowerCase().includes(inputVal) || 
-                                  item.location.toLowerCase().includes(inputVal) || 
-                                  (item.desc && item.desc.toLowerCase().includes(inputVal));
-                
-                const matchCategory = categoryVal === 'all' || 
-                                      (categoryVal === 'documents' && (item.category === 'documents' || item.category === 'เอกสารสำคัญ')) ||
-                                      (categoryVal === 'electronics' && (item.category === 'electronics' || item.category === 'อุปกรณ์อิเล็กทรอนิกส์')) ||
-                                      (categoryVal === 'others' && (item.category === 'others' || item.category === 'อื่นๆ'));
-                
+                const matchName = item.title.toLowerCase().includes(inputVal) || item.location.toLowerCase().includes(inputVal);
+                const matchCategory = categoryVal === 'all' || item.category === categoryVal;
                 return matchName && matchCategory;
             });
 
@@ -714,125 +796,73 @@
 
             if (filtered.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white border border-slate-200 border-dashed rounded-3xl p-12 text-center text-slate-400 select-none">
-                        <span class="text-3xl block mb-2">🔍</span>
-                        <p class="text-xs font-bold">ไม่พบผลการค้นหาตามตัวคัดกรองดังกล่าว</p>
+                    <div class="bg-white border border-slate-200 border-dashed rounded-3xl p-12 text-center text-slate-400">
+                        <p class="text-xs font-bold">ไม่พบผลลัพธ์ที่ตรงตามค้นหา</p>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = '';
-            filtered.forEach((item, index) => {
-                const imageEl = (item.icon && item.icon.startsWith('data:')) 
-                    ? `<img src="${item.icon}" class="w-full h-full object-cover">`
-                    : `<span class="text-3xl">${item.icon || '📦'}</span>`;
+            container.innerHTML = filtered.map(item => {
+                const imageEl = (item.icon && (item.icon.startsWith('http') || item.icon.startsWith('data:'))) 
+                    ? `<img src="${item.icon}" class="w-full h-full object-contain">` : `<span class="text-3xl">📦</span>`;
 
-                const itemHtml = `
-                    <div class="bg-white border border-slate-100 rounded-3xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-md transition duration-200 animate-fade-in">
+                return `
+                    <div class="bg-white border rounded-3xl p-4 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-md transition">
                         <div class="flex items-center gap-4 w-full sm:w-auto">
-                            <div class="w-20 h-20 bg-slate-100 border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm overflow-hidden flex-shrink-0">${imageEl}</div>
+                            <div class="w-16 h-16 bg-slate-50 border rounded-2xl flex items-center justify-center overflow-hidden shrink-0">${imageEl}</div>
                             <div>
-                                <h3 class="text-base font-bold text-slate-800">${item.title}</h3>
-                                <p class="text-xs text-slate-400 mt-1">📍 ${item.location}</p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">📅 พบเมื่อ ${item.time}</p>
+                                <h3 class="text-xs font-bold text-slate-800">${item.title}</h3>
+                                <p class="text-[10px] text-slate-400 mt-1">📍 ${item.location}</p>
                             </div>
                         </div>
-                        <div class="flex flex-row sm:flex-col items-center sm:items-end gap-2 w-full sm:w-auto justify-end">
-                            <span class="bg-slate-100 text-slate-500 text-[10px] px-2.5 py-1 rounded-md whitespace-nowrap">${item.category}</span>
-                            <button onclick="openItemDetailModal('${item.title}', '${item.location}', '${item.time}', '${item.category}', '${item.color}', '${item.desc}', '${item.icon}')" class="bg-[#007A3E] hover:bg-[#005c2e] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">ดูรายละเอียด</button>
+                        <div class="flex items-center gap-2 justify-end w-full sm:w-auto">
+                            <button onclick="showItemDetailPage(${JSON.stringify(item).replace(/"/g, '&quot;')})" class="bg-[#007A3E] hover:bg-[#005c2e] text-white text-[10px] font-bold px-4 py-2 rounded-xl transition">ดูรายละเอียด</button>
                         </div>
                     </div>
                 `;
-                container.insertAdjacentHTML('beforeend', itemHtml);
-            });
+            }).join('');
         }
 
-        function clearSearchFilters() {
-            document.getElementById('filter-search-name').value = '';
-            document.getElementById('filter-category').value = 'all';
-            handleInstantSearch();
-            showUserToast('🔄 รีเซ็ตตัวกรองการค้นหาเสร็จสิ้น', '💡');
-        }
-
-        function openItemDetailModal(title, location, time, category, color, desc, icon) {
-            document.getElementById('modal-item-title').innerText = title;
-            document.getElementById('modal-item-location').innerText = location;
-            document.getElementById('modal-item-time').innerText = time;
-            document.getElementById('modal-item-category').innerText = category;
-            document.getElementById('modal-item-color').innerText = color;
-            document.getElementById('modal-item-desc').innerText = desc;
-
-            const iconContainer = document.getElementById('modal-item-icon');
-            if (icon && icon.startsWith('data:')) {
-                iconContainer.innerHTML = `<img src="${icon}" class="w-full h-full object-contain">`;
-            } else {
-                iconContainer.innerHTML = `<span class="text-6xl">${icon || '📦'}</span>`;
+        function handleGlobalHeaderSearch() {
+            const textVal = document.getElementById('main-search-input').value.trim();
+            if (!textVal) return;
+            showSearchLostPage();
+            const inputFilter = document.getElementById('filter-search-name');
+            if (inputFilter) {
+                inputFilter.value = textVal;
+                handleInstantSearch();
             }
-
-            const modal = document.getElementById('item-detail-modal');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                const box = modal.querySelector('div');
-                box.classList.remove('scale-95', 'opacity-0');
-                box.classList.add('scale-100', 'opacity-100');
-            }, 50);
-        }
-
-        function closeItemDetailModal() {
-            const modal = document.getElementById('item-detail-modal');
-            const box = modal.querySelector('div');
-            box.classList.remove('scale-100', 'opacity-100');
-            box.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { modal.classList.add('hidden'); }, 300);
-        }
-
-        function handleClaimItem() {
-            closeItemDetailModal();
-            showUserToast('🤝 ส่งข้อมูลติดต่อรับของคืนสำเร็จ! เจ้าหน้าที่กำลังตรวจสอบและจะแชทติดต่อกลับไปครับ', '✨');
-            setTimeout(() => {
-                toggleChatWidget();
-            }, 1000);
         }
 
         function showGuidePage() {
             hideAllViews();
-            const guidePage = document.getElementById('guide-page-view');
-            guidePage.classList.remove('hidden');
-            setTimeout(() => { guidePage.classList.remove('opacity-0', 'scale-95'); guidePage.classList.add('opacity-100', 'scale-100'); }, 50);
-            window.scrollTo(0, 0); 
+            const view = document.getElementById('guide-page-view');
+            view.classList.remove('hidden');
+            setTimeout(() => { view.classList.remove('opacity-0', 'scale-95'); view.classList.add('opacity-100', 'scale-100'); }, 50);
         }
 
         function showReportLostPage() {
             hideAllViews();
-            const reportPage = document.getElementById('report-lost-view');
-            reportPage.classList.remove('hidden');
-            setTimeout(() => { reportPage.classList.remove('opacity-0', 'scale-95'); reportPage.classList.add('opacity-100', 'scale-100'); }, 50);
-            window.scrollTo(0, 0);
+            const view = document.getElementById('report-lost-view');
+            view.classList.remove('hidden');
+            setTimeout(() => { view.classList.remove('opacity-0', 'scale-95'); view.classList.add('opacity-100', 'scale-100'); }, 50);
         }
 
-        function showSearchLostPage(categoryFilter = 'all') {
+        function showSearchLostPage() {
             hideAllViews();
-            const searchPage = document.getElementById('search-lost-view');
-            searchPage.classList.remove('hidden');
-            
-            if (categoryFilter !== 'all') {
-                const selectEl = document.getElementById('filter-category');
-                if (selectEl) selectEl.value = categoryFilter;
-            }
-
+            const view = document.getElementById('search-lost-view');
+            view.classList.remove('hidden');
             setTimeout(() => { 
-                searchPage.classList.remove('opacity-0', 'scale-95'); 
-                searchPage.classList.add('opacity-100', 'scale-100'); 
+                view.classList.remove('opacity-0', 'scale-95'); 
+                view.classList.add('opacity-100', 'scale-100'); 
                 handleInstantSearch();
             }, 50);
-            window.scrollTo(0, 0);
         }
 
         function showMainDashboard() {
             hideAllViews();
             document.getElementById('main-dashboard-view').classList.remove('hidden');
-            window.scrollTo(0, 0);
         }
 
         function hideAllViews() {
@@ -840,27 +870,65 @@
             document.getElementById('guide-page-view').classList.add('hidden', 'opacity-0', 'scale-95');
             document.getElementById('report-lost-view').classList.add('hidden', 'opacity-0', 'scale-95');
             document.getElementById('search-lost-view').classList.add('hidden', 'opacity-0', 'scale-95');
-            closeItemDetailModal();
+            document.getElementById('item-detail-view').classList.add('hidden', 'opacity-0', 'scale-95');
         }
 
         function toggleChatWidget() { 
             const widget = document.getElementById('chat-widget');
             widget.classList.toggle('hidden');
-            if (!widget.classList.contains('hidden')) {
-                loadChatHistory();
+            if (!widget.classList.contains('hidden')) { loadChatHistory(); }
+        }
+
+        async function loadChatHistory() {
+            const box = document.getElementById('chat-box');
+            box.innerHTML = `<p class="text-slate-500 italic text-center text-[10px] py-4">กำลังโหลด...</p>`;
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/chats/${userEmail}`);
+                if (res.ok) {
+                    const history = await res.json();
+                    box.innerHTML = "";
+                    history.forEach(chat => {
+                        const isMe = chat.sender.toLowerCase().trim() === userEmail.toLowerCase().trim();
+                        appendChatMsg(chat.sender, chat.message, isMe);
+                    });
+                }
+            } catch (err) {
+                box.innerHTML = `<p class="text-rose-400 italic text-center">ออฟไลน์โหมดทำงาน</p>`;
             }
         }
 
-        function logoutForce() {
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendChatMsg(userEmail, msg, true);
+
+            if (socket) {
+                socket.emit('send_private_message', { sender: userEmail, receiver: "admin@system.com", message: msg });
+            }
+            input.value = "";
+        }
+
+        function appendChatMsg(sender, message, isMe) {
+            const box = document.getElementById('chat-box');
+            if (!box) return;
+            const msgHtml = `<div class="p-2.5 rounded-xl max-w-[85%] text-xs ${isMe ? 'bg-[#007A3E] text-white ml-auto rounded-tr-none' : 'bg-slate-700 text-slate-100 rounded-tl-none'} mb-1.5 break-words shadow-sm">${message}</div>`;
+            box.insertAdjacentHTML('beforeend', msgHtml);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function wipeOutAllCacheData() {
             localStorage.clear();
-            window.location.reload();
+            showUserToast('🧹 ล้างความจำแคชและประวัติจำลองเสร็จสมบูรณ์!', '✨');
+            setTimeout(() => { window.location.reload(); }, 1200);
         }
 
         function logout() { 
-            showUserToast('🚪 กำลังออกจากระบบของ GEMINI...', '👋');
+            showUserToast('🚪 กำลังออกจากระบบของ BTO...', '👋');
             setTimeout(() => {
                 localStorage.clear(); 
-                window.location.reload(); 
+                window.location.href = "user.html"; 
             }, 1000);
         }
 
@@ -873,7 +941,7 @@
                 toastText.innerText = text;
                 toastIcon.innerText = icon;
                 toast.classList.remove('hidden');
-                setTimeout(() => { toast.classList.add('hidden'); }, 3500);
+                setTimeout(() => { toast.classList.add('hidden'); }, 3000);
             }
         }
     </script>

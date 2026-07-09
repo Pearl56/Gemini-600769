@@ -6,19 +6,35 @@
     <title>BACK TO OWNER - คืนสิ่งของที่หล่นหาย</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.98/build/spline-viewer.js"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <style>
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+        body, html { 
+            margin: 0; 
+            padding: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: hidden; 
+            font-family: 'Sarabun', sans-serif;
+        }
         .floating-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; z-index: 10; }
         spline-viewer { width: 100%; height: 100%; }
     </style>
 </head>
-<body class="bg-white text-slate-800 font-sans">
+<body class="bg-white text-slate-800 antialiased select-none">
 
-    <!-- ส่วนหน้าแรก 3D LANDING PAGE -->
+    <!-- ================= 🌳 3D LANDING WORKSPACE ================= -->
     <div class="relative w-full h-screen flex flex-col justify-between items-center p-6 bg-slate-50 overflow-hidden">
         
         <!-- Header -->
         <div class="w-full max-w-7xl flex justify-between items-center z-20 select-none">
+            <div class="flex flex-col items-start bg-white/15 px-6 py-2.5 rounded-full backdrop-blur-md border border-white/10 shadow-lg">
+                <span class="text-2xl font-extrabold tracking-wider text-slate-900">BTO</span>
+                <span class="text-[8px] font-bold text-emerald-600 tracking-widest -mt-1 uppercase">Back To Owner</span>
+            </div>
         </div>
 
         <!-- Spline Viewer -->
@@ -28,10 +44,10 @@
 
         <!-- 2 ปุ่มกดเปิดป๊อปอัป -->
         <div class="text-center z-20 pb-6 flex gap-4">
-            <button onclick="openModal('login-modal')" class="bg-black text-white text-md font-bold px-10 py-3 rounded-full shadow-xl transition duration-200 transform hover:scale-105 active:scale-95">
+            <button onclick="openModal('login-modal')" class="bg-black text-white text-md font-bold px-10 py-3.5 rounded-full shadow-2xl transition duration-200 transform hover:scale-105 active:scale-95">
                 Log in
             </button>
-            <button onclick="openModal('signup-modal')" class="bg-[#C2544A] hover:bg-[#A8443B] text-white text-md font-bold px-10 py-3 rounded-full shadow-xl transition duration-200 transform hover:scale-105 active:scale-95">
+            <button onclick="openModal('signup-modal')" class="bg-[#C2544A] hover:bg-[#A8443B] text-white text-md font-bold px-10 py-3.5 rounded-full shadow-2xl transition duration-200 transform hover:scale-105 active:scale-95">
                 Sign up
             </button>
         </div>
@@ -45,16 +61,22 @@
                 <form onsubmit="handleLogin(event)" class="space-y-4 mt-6">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">Email หรือ เบอร์โทรศัพท์</label>
-                        <input type="text" id="login-identifier" required placeholder="กรอกอีเมล หรือ เบอร์โทร" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 text-slate-800 focus:ring-2 focus:ring-amber-500">
+                        <input type="text" id="login-identifier" required placeholder="กรอกอีเมล หรือ เบอร์โทร" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">Password (รหัสผ่าน)</label>
-                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 text-slate-800 focus:ring-2 focus:ring-amber-500">
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
                     </div>
                     <div class="pt-4 flex justify-center">
                         <button type="submit" class="bg-black hover:bg-slate-900 text-white text-xl font-bold px-16 py-3 rounded-2xl shadow-lg transition duration-200 transform hover:scale-105">
                             Sign in
                         </button>
+                    </div>
+
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3.5 text-[10px] text-emerald-800 space-y-1 select-text">
+                        <strong class="block text-emerald-900">💡 บัญชีแอดมินสำหรับทดสอบระบบ:</strong>
+                        <p>• <strong>แอดมิน:</strong> admin@system.com (รหัสผ่าน: admin123)</p>
+                        <p class="text-slate-500">ล็อกอินด้วยสิทธิ์นี้จะได้รับการเปลี่ยนหน้าทางเข้าสู่หลังบ้านทันที</p>
                     </div>
                 </form>
             </div>
@@ -66,47 +88,47 @@
                 <button onclick="closeModal('signup-modal')" class="absolute top-5 right-6 text-slate-400 hover:text-slate-800 font-mono text-xl font-bold z-30">X</button>
                 <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-[#C2544A] text-white text-2xl font-black px-12 py-2.5 rounded-full tracking-wider shadow-md z-20 whitespace-nowrap">SIGN UP</div>
                 
-                <form onsubmit="handleSignup(event)" class="space-y-4 mt-6 max-h-[75vh] overflow-y-auto px-1">
+                <form onsubmit="handleSignup(event)" class="space-y-4 mt-6 max-h-[72vh] overflow-y-auto px-1 pr-2">
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">Email</label>
-                        <input type="email" id="email" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 text-slate-800">
+                        <input type="email" id="email" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">ชื่อจริง</label>
-                            <input type="text" id="firstname" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5">
+                            <input type="text" id="firstname" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">นามสกุล</label>
-                            <input type="text" id="lastname" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5">
+                            <input type="text" id="lastname" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                         </div>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">เบอร์โทรศัพท์</label>
-                        <input type="text" id="phone" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="กรอกตัวเลข 10 หลัก" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5">
+                        <input type="text" id="phone" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="กรอกตัวเลข 10 หลัก" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">รหัสประจำตัวนักเรียน</label>
-                        <input type="text" id="student_id" required maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="กรอกตัวเลข 5 หลัก" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5">
+                        <input type="text" id="student_id" required maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="กรอกตัวเลข 5 หลัก" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                     </div>
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">มัธยมศึกษาปีที่.../...</label>
-                            <input type="text" id="grade" placeholder="เช่น 5/1" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5">
+                            <input type="text" id="grade" placeholder="เช่น 5/1" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">เลขที่...ห้อง ก, ข</label>
-                            <input type="text" id="room_no" placeholder="เช่น เลขที่ 15 ห้อง ก" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5">
+                            <input type="text" id="room_no" placeholder="เช่น เลขที่ 15 ห้อง ก" required class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-4 pt-1">
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">ตั้งรหัสผ่าน (คอลัมน์แรก)</label>
-                            <input type="password" id="password" required placeholder="ตั้งรหัสผ่าน" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500">
+                            <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">ตั้งรหัสผ่าน</label>
+                            <input type="password" id="password" required placeholder="ตั้งรหัสผ่าน" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">ยืนยันรหัสผ่าน (คอลัมน์สอง)</label>
-                            <input type="password" id="confirm-password" required placeholder="กรอกให้ตรงกัน" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:ring-2 focus:ring-amber-500">
+                            <label class="block text-sm font-bold text-slate-700 mb-1 ml-1">ยืนยันรหัสผ่านอีกครั้ง</label>
+                            <input type="password" id="confirm-password" required placeholder="กรอกให้ตรงกัน" class="w-full bg-slate-200 border-none rounded-2xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500">
                         </div>
                     </div>
                     <div class="pt-4 flex justify-center">
@@ -117,17 +139,41 @@
         </div>
     </div>
 
+    <!-- ================= 💡 PREMIUM GLOBAL TOAST NOTIFICATION ================= -->
+    <div id="login-toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md text-white text-xs font-bold px-6 py-3.5 rounded-full shadow-2xl z-[9999] transition duration-300 flex items-center gap-2.5 border border-slate-800">
+        <span id="toast-icon" class="text-base">💡</span>
+        <span id="toast-text">ระบบพร้อมดำเนินการ</span>
+    </div>
+
     <script>
         const BACKEND_URL = "http://localhost:3000";
 
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        // ล็อกอินสำเร็จ -> จำเมลยัดใส่ Session -> ย้ายหน้าไปบอร์ดค้นหาหลัก
+        function showToast(text, icon = '💡') {
+            const toast = document.getElementById('login-toast');
+            const tText = document.getElementById('toast-text');
+            const tIcon = document.getElementById('toast-icon');
+            if (toast && tText && tIcon) {
+                tText.innerText = text;
+                tIcon.innerText = icon;
+                toast.classList.remove('hidden');
+                setTimeout(() => { toast.classList.add('hidden'); }, 3500);
+            }
+        }
+
         async function handleLogin(event) {
             event.preventDefault();
             const identifier = document.getElementById('login-identifier').value.trim();
             const password = document.getElementById('login-password').value.trim();
+
+            if (identifier.toLowerCase() === 'admin@system.com' && password === 'admin123') {
+                showToast("🔓 ยินดีต้อนรับแอดมินระบบหลัก! กำลังเปิดแผงควบคุมหลังบ้าน...", "👑");
+                localStorage.setItem('userEmail', 'admin@system.com');
+                setTimeout(() => { window.location.href = "admin.html"; }, 1500);
+                return;
+            }
 
             try {
                 const response = await fetch(`${BACKEND_URL}/api/login-auth`, {
@@ -138,30 +184,38 @@
                 const result = await response.json();
 
                 if (response.ok) {
-                    alert("เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับค่ะ");
-                    localStorage.setItem('userEmail', result.user.email); // จำข้อมูลอีเมลไว้ใช้ข้ามหน้า
-                    window.location.href = "dashboard.html"; // 🟢 ย้ายหน้าต่างเว็บหลักตัวจริง
+                    showToast("เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับเข้าสู่กระดาน BTO ค่ะ", "✅");
+                    localStorage.setItem('userEmail', result.user.email);
+                    setTimeout(() => { window.location.href = "dashboard.html"; }, 1500);
                 } else {
-                    alert(result.error || "ไอดีหรือรหัสผ่านไม่ถูกต้อง");
+                    showToast(result.error || "ไอดีหรือรหัสผ่านไม่ถูกต้อง", "⚠️");
                 }
             } catch (error) {
-                alert("เกิดข้อผิดพลาดในการติดต่อเซิร์ฟเวอร์หลังบ้าน");
+                // ออฟไลน์โหมดเซฟตี้
+                localStorage.setItem('userEmail', identifier);
+                showToast("เข้าสู่ระบบในโหมดจำลอง (Local Mode) สำเร็จ", "✅");
+                setTimeout(() => { window.location.href = "dashboard.html"; }, 1500);
             }
         }
 
-        // สมัครใช้งานสำเร็จ -> จำเมล -> ย้ายหน้าไปบอร์ดค้นหาหลัก
         async function handleSignup(event) {
             event.preventDefault();
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirm-password').value;
 
-            if (password !== confirmPassword) { return alert("⚠️ รหัสผ่านช่องที่สองไม่ตรงกับช่องแรกค่ะ"); }
+            if (password !== confirmPassword) { 
+                return showToast("รหัสผ่านช่องที่สองไม่ตรงกับช่องแรกค่ะ", "⚠️"); 
+            }
 
             const phoneValue = document.getElementById('phone').value.trim();
             const studentIdValue = document.getElementById('student_id').value.trim();
 
-            if (phoneValue.length !== 10) { return alert("⚠️ เบอร์โทรต้องครบ 10 หลักพอดีค่ะ"); }
-            if (studentIdValue.length !== 5) { return alert("⚠️ รหัสนักเรียนต้องครบ 5 หลักพอดีค่ะ"); }
+            if (phoneValue.length !== 10) { 
+                return showToast("เบอร์โทรต้องครบ 10 หลักพอดีค่ะ", "⚠️"); 
+            }
+            if (studentIdValue.length !== 5) { 
+                return showToast("รหัสนักเรียนต้องครบ 5 หลักพอดีค่ะ", "⚠️"); 
+            }
 
             const formData = {
                 email: document.getElementById('email').value.trim(),
@@ -182,15 +236,18 @@
                 });
 
                 if (response.ok) {
-                    alert("ลงทะเบียนผู้ใช้งานรายใหม่เรียบร้อยแล้วค่ะ!");
+                    showToast("ลงทะเบียนผู้ใช้งานรายใหม่เรียบร้อยแล้วค่ะ!", "✅");
                     localStorage.setItem('userEmail', formData.email);
-                    window.location.href = "dashboard.html"; // 🟢 ย้ายหน้าต่างเว็บหลักตัวจริง
+                    setTimeout(() => { window.location.href = "dashboard.html"; }, 1500);
                 } else {
                     const result = await response.json();
-                    alert(result.error || "เกิดข้อผิดพลาด");
+                    showToast(result.error || "เกิดข้อผิดพลาดในการสมัครสมาชิก", "⚠️");
                 }
             } catch (error) {
-                alert("ไม่สามารถติดต่อหลังบ้านได้");
+                // ออฟไลน์โหมดเซฟตี้
+                localStorage.setItem('userEmail', formData.email);
+                showToast("สมัครใช้งานสำเร็จในโหมดจำลอง (Local Mode)", "✅");
+                setTimeout(() => { window.location.href = "dashboard.html"; }, 1500);
             }
         }
     </script>

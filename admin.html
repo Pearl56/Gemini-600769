@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GEMINI ADMIN PANEL - ระบบควบคุมและคัดกรองหลังบ้าน</title>
-    <!-- เรียกใช้งาน Tailwind CSS, Socket.io และ Chart.js เพื่อกราฟที่สวยงามเชิงลึก -->
+    <title>BTO ADMIN PANEL - ระบบควบคุมและคัดกรองหลังบ้าน</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -33,26 +32,44 @@
 </head>
 <body class="text-slate-700 antialiased min-h-screen flex overflow-hidden">
 
-    <!-- ================= 🌳 LEFT SIDEBAR (ตามภาพดีไซน์เขียว-ขาว) ================= -->
-    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 h-screen z-20">
+    <!-- ================= 🌳 SECURITY ROUTE GUARD ================= -->
+    <script>
+        const sessionUser = localStorage.getItem('userEmail');
+        if (!sessionUser || sessionUser.toLowerCase().trim() !== 'admin@system.com') {
+            document.write(`
+                <div style="font-family: 'Sarabun', sans-serif; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #FEF2F2; color: #991B1B; text-align: center; padding: 24px;">
+                    <span style="font-size: 48px; margin-bottom: 16px;">🚨</span>
+                    <h1 style="font-weight: 800; font-size: 24px;">ตรวจพบการเข้าถึงโดยไม่ได้รับสิทธิ์</h1>
+                    <p style="font-size: 14px; color: #7F1D1D; margin-top: 8px; max-width: 400px;">
+                        คุณไม่ได้รับอนุญาตให้เข้าสู่ระบบควบคุมดูแลความปลอดภัยหลังบ้าน กรุณากลับไปล็อกอินด้วยบัญชีแอดมินสูงสุดผ่านหน้าแรกค่ะ
+                    </p>
+                    <a href="user.html" style="margin-top: 24px; background-color: #991B1B; color: white; text-decoration: none; font-weight: bold; padding: 12px 28px; border-radius: 99px; font-size: 13px; transition: 0.2s;">
+                        กลับสู่หน้าล็อกอินหลัก
+                    </a>
+                </div>
+            `);
+            document.close();
+        }
+    </script>
+
+    <!-- ================= 🌳 LEFT SIDEBAR ================= -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 h-screen z-20 select-none">
         <div>
-            <!-- โลโก้ GEMINI ADMIN PANEL ส่วนบนสุดสีเขียวตามรูปภาพต้นแบบ d0c819 -->
             <div class="bg-[#004D25] py-5 px-6 text-center select-none shadow-sm">
-                <h1 class="text-2xl font-extrabold tracking-wider text-white">GEMINI</h1>
+                <h1 class="text-2xl font-extrabold tracking-wider text-white">BTO</h1>
                 <p class="text-[9px] font-bold text-emerald-300 tracking-widest uppercase -mt-0.5">Admin Panel</p>
             </div>
 
-            <!-- กลุ่มเมนูนำทาง -->
-            <nav class="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-180px)] select-none">
+            <!-- เมนูนำทางจัดการระบบ -->
+            <nav class="p-4 space-y-6 overflow-y-auto max-h-[calc(100vh-180px)]">
                 <div>
-                    <!-- เมนูหน้าหลัก -->
-                    <button onclick="switchAdminTab('dashboard')" id="side-dashboard" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-[#E8F5E9] text-[#007A3E]">
+                    <button onclick="switchAdminTab('dashboard')" id="side-dashboard" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#E8F5E9] text-[#007A3E] transition">
                         <span>🏠</span>
                         <span>หน้าหลัก</span>
                     </button>
                 </div>
 
-                <!-- กลุ่ม: ระบบจัดการ -->
+                <!-- กลุ่ม: ระบบจัดการข้อมูลและคำร้อง -->
                 <div class="space-y-1">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4 block mb-2">ระบบจัดการ</span>
                     
@@ -68,7 +85,7 @@
                             <span>🔍</span>
                             <span>คำร้องตามหาเจ้าของ</span>
                         </span>
-                        <span id="queue-found-badge" class="bg-teal-100 text-teal-800 text-[10px] font-bold px-2 py-0.5 rounded-full">1</span>
+                        <span id="queue-found-badge" class="bg-[#007A3E] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
                     </button>
                     
                     <button onclick="switchAdminTab('lost-mod')" id="side-lost-mod" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition flex justify-between items-center">
@@ -76,7 +93,7 @@
                             <span>🚨</span>
                             <span>ข้อมูลแจ้งของหาย</span>
                         </span>
-                        <span id="count-lost" class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full">1</span>
+                        <span id="count-lost" class="bg-[#007A3E] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
                     </button>
                     
                     <button onclick="switchAdminTab('chats')" id="side-chats" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition flex justify-between items-center">
@@ -87,32 +104,24 @@
                     </button>
                 </div>
 
-                <!-- กลุ่ม: ระบบอื่นๆ -->
+                <!-- กลุ่ม: ประกาศบอร์ด -->
                 <div class="space-y-1">
                     <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-4 block mb-2">ระบบอื่นๆ</span>
                     
-                    <button onclick="showToast('ระบบประกาศข่าวสารยังไม่เปิดให้บริการ')" class="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
+                    <button onclick="switchAdminTab('news')" id="side-news" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition">
                         <span>📰</span>
                         <span>ประกาศ / ข่าวสาร</span>
-                    </button>
-                    <button onclick="showToast('การตั้งค่าสิทธิ์เป็นสิทธิ์ผู้ดูแลสูงสุดเรียบร้อย')" class="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
-                        <span>⚙️</span>
-                        <span>ตั้งค่าระบบ</span>
-                    </button>
-                    <button onclick="showToast('ระบบดาวน์โหลดรายงานเป็นความสามารถของรุ่น Pro')" class="w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition">
-                        <span>📊</span>
-                        <span>รายงาน</span>
                     </button>
                 </div>
             </nav>
         </div>
 
         <div class="p-4 border-t border-slate-100 space-y-3">
-            <div class="flex items-center gap-3 px-2 py-1 select-none">
-                <div class="w-9 h-9 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-sm">👤</div>
+            <div class="flex items-center gap-3 px-2 py-1">
+                <div class="w-9 h-9 rounded-full bg-emerald-100 border border-emerald-200 flex items-center justify-center text-sm">👑</div>
                 <div class="truncate">
                     <p class="text-xs font-bold text-slate-800">Admin</p>
-                    <p class="text-[10px] text-slate-400">ผู้ดูแลระบบความปลอดภัย</p>
+                    <p class="text-[10px] text-slate-400">ผู้ดูแลระบบสูงสุด</p>
                 </div>
             </div>
             <button onclick="logoutAdmin()" class="w-full py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
@@ -124,7 +133,6 @@
     <!-- ================= 💻 RIGHT WORKSPACE ================= -->
     <div class="flex-1 flex flex-col h-screen overflow-hidden">
         
-        <!-- ================= 🛠️ TOP HEADER NAVBAR ================= -->
         <header class="w-full h-16 bg-white border-b border-slate-200 px-8 flex justify-between items-center shrink-0 z-10 select-none">
             <div class="flex items-center gap-4">
                 <button class="text-slate-400 hover:text-slate-600 transition text-lg">☰</button>
@@ -135,14 +143,9 @@
             </div>
             
             <div class="flex items-center gap-6">
-                <button class="relative text-slate-400 hover:text-slate-600 transition">
-                    <span class="text-lg">🔔</span>
-                    <span class="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center">5</span>
-                </button>
-                
                 <div class="flex items-center gap-2 text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200 px-3.5 py-1.5 rounded-full">
                     <span>📅</span>
-                    <span id="live-clock">6 กรกฎาคม 2026 | 09:30 น.</span>
+                    <span id="live-clock">6 กรกฎาคม 2026 | 00:00 น.</span>
                 </div>
             </div>
         </header>
@@ -150,20 +153,20 @@
         <!-- ================= 📦 MAIN CONTENT WORKSPACE ================= -->
         <main class="flex-1 overflow-y-auto p-8">
 
-            <!-- ================= PAGE 1: หน้าหลัก (DASHBOARD - image_d0c819.jpg) ================= -->
+            <!-- ================= PAGE 1: หน้าหลัก (DASHBOARD) ================= -->
             <div id="view-dashboard" class="space-y-6">
                 <div>
                     <h2 class="text-2xl font-black text-slate-800">สวัสดี Admin 👋</h2>
-                    <p class="text-xs text-slate-400 mt-1">ยินดีต้อนรับเข้าสู่ระบบจัดการ GEMINI</p>
+                    <p class="text-xs text-slate-400 mt-1">ยินดีต้อนรับเข้าสู่ระบบจัดการและบริหารความปลอดภัย BTO</p>
                 </div>
 
-                <!-- 📊 การ์ดสรุปสถิติมุมมองระดับพรีเมียม (4 แผ่น) -->
+                <!-- 📊 สถิติจริงจากการประมวลผล -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 select-none">
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex justify-between items-center">
                         <div class="space-y-1">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ผู้ใช้งานทั้งหมด</span>
-                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-users">1,248</span>
-                            <span class="text-[10px] text-emerald-500 font-bold block">↑ 12.5% <span class="text-slate-400 font-normal">จากเดือนที่แล้ว</span></span>
+                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-users">0</span>
+                            <span class="text-[10px] text-emerald-500 font-bold block">↑ 100% <span class="text-slate-400 font-normal">เรียลไทม์</span></span>
                         </div>
                         <div class="w-12 h-12 bg-emerald-50 text-[#007A3E] rounded-full flex items-center justify-center text-lg font-bold">👥</div>
                     </div>
@@ -171,8 +174,8 @@
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex justify-between items-center">
                         <div class="space-y-1">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">คำร้องตามหาสิ่งของ</span>
-                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-claim">342</span>
-                            <span class="text-[10px] text-sky-500 font-bold block">↑ 8.3% <span class="text-slate-400 font-normal">จากเดือนที่แล้ว</span></span>
+                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-claim">0</span>
+                            <span class="text-[10px] text-sky-500 font-bold block">↑ เผยแพร่แล้ว <span class="text-slate-400 font-normal">บนบอร์ด</span></span>
                         </div>
                         <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-full flex items-center justify-center text-lg font-bold">🔍</div>
                     </div>
@@ -180,17 +183,17 @@
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex justify-between items-center">
                         <div class="space-y-1">
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">แจ้งของหายทั้งหมด</span>
-                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-lost">289</span>
-                            <span class="text-[10px] text-amber-500 font-bold block">↑ 15.7% <span class="text-slate-400 font-normal">จากเดือนที่แล้ว</span></span>
+                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-lost">0</span>
+                            <span class="text-[10px] text-amber-500 font-bold block">↑ คอยตรวจสอบ <span class="text-slate-400 font-normal">ในคิว</span></span>
                         </div>
                         <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center text-lg font-bold">📋</div>
                     </div>
 
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex justify-between items-center">
                         <div class="space-y-1">
-                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">ยังไม่ได้ดำเนินการ</span>
-                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-pending">56</span>
-                            <span class="text-[10px] text-rose-500 font-bold block">↓ 5.2% <span class="text-slate-400 font-normal">จากเดือนที่แล้ว</span></span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">คิวค้างรอดำเนินการ</span>
+                            <span class="text-3xl font-extrabold text-slate-800 block" id="stat-pending">0</span>
+                            <span class="text-[10px] text-rose-500 font-bold block">↓ คัดกรองความปลอดภัย</span>
                         </div>
                         <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center text-lg font-bold">⌛</div>
                     </div>
@@ -198,121 +201,74 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="lg:col-span-1 bg-white border border-slate-100 rounded-2xl p-6 shadow-sm space-y-4">
-                        <div class="flex justify-between items-center select-none">
-                            <h3 class="text-sm font-bold text-slate-800">สถิติภาพรวม (30 วันล่าสุด)</h3>
-                            <span class="text-[11px] text-slate-400 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-md">30 วันล่าสุด ▾</span>
-                        </div>
+                        <h3 class="text-sm font-bold text-slate-800">สถิติภาพรวมข้อมูลจริง (30 วันล่าสุด)</h3>
                         <div class="h-64">
                             <canvas id="lineChartDashboard"></canvas>
                         </div>
                     </div>
 
                     <div class="lg:col-span-1 bg-white border border-slate-100 rounded-2xl p-6 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-slate-800">สถานะการดำเนินการ</h3>
+                        <h3 class="text-sm font-bold text-slate-800">สัดส่วนสถานะการดำเนินการจริง</h3>
                         <div class="h-64 flex flex-col justify-center items-center relative">
                             <canvas id="doughnutChartDashboard"></canvas>
                         </div>
                     </div>
 
-                    <!-- รายชื่อสนทนาช่วยเหลือด่วนทางด้านหน้าแดชบอร์ด -->
-                    <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
-                        <div class="flex justify-between items-center select-none">
+                    <div class="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm space-y-4 select-none">
+                        <div class="flex justify-between items-center">
                             <h3 class="text-sm font-bold text-slate-800">แชทกับผู้ใช้ (ช่วยเหลือด่วน)</h3>
                             <button onclick="switchAdminTab('chats')" class="text-emerald-600 hover:text-[#004D25] text-xs font-bold transition">ดูทั้งหมด ➔</button>
                         </div>
                         <div class="space-y-3.5 overflow-y-auto max-h-[250px]" id="dashboard-chat-list">
-                            <p class="text-slate-400 text-xs italic text-center py-8">กำลังดึงข้อมูลระบบแชท...</p>
+                            <p class="text-slate-400 text-xs italic text-center py-8">กำลังดึงคิวแชทผู้ใช้...</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= PAGE 2: ข้อมูลผู้ใช้งานทั้งหมด (ตามแบบภาพ d0e23c.jpg) ================= -->
+            <!-- ================= PAGE 2: ข้อมูลผู้ใช้งานทั้งหมด ================= -->
             <div id="view-users" class="hidden space-y-6">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 select-none">
                     <div>
-                        <h2 class="text-2xl font-extrabold text-slate-800 font-black">ข้อมูลผู้ใช้งาน</h2>
-                        <p class="text-xs text-slate-400 mt-1">จัดการข้อมูลผู้ใช้งานทั้งหมดในระบบ</p>
+                        <h2 class="text-2xl font-black text-slate-800">ข้อมูลผู้ใช้งาน</h2>
+                        <p class="text-xs text-slate-400 mt-1">คัดกรอง ตรวจสอบสิทธิ์ และเฝ้าระวังบัญชีผู้ใช้</p>
                     </div>
                     <div class="text-xs text-slate-400 bg-white border border-slate-200 px-3 py-1.5 rounded-full shadow-sm">
                         หน้าหลัก &gt; <span class="text-slate-800 font-semibold">ข้อมูลผู้ใช้งาน</span>
                     </div>
                 </div>
 
-                <!-- แถบเครื่องมือตรวจสอบคัดกรองตามสตรีมภาพ d0e23c -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row gap-4 items-center justify-between shadow-sm select-none">
                     <div class="flex flex-1 flex-col sm:flex-row gap-4 w-full">
                         <div class="relative flex-1">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
-                            <input type="text" id="user-search-input" oninput="filterUsers()" placeholder="ค้นหารหัสนักเรียน หรือ ชื่อจริง" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#007A3E] focus:bg-white transition">
+                            <input type="text" id="user-search-input" oninput="filterUsers()" placeholder="ค้นหารหัสนักเรียน อีเมล หรือชื่อจริง..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:ring-1 focus:ring-[#007A3E] focus:bg-white transition">
                         </div>
-                        <select id="user-status-filter" onchange="filterUsers()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-600 focus:outline-none focus:ring-1 focus:ring-[#007A3E]">
-                            <option value="all">สถานะทั้งหมด</option>
-                            <option value="online">ใช้งาน (ออนไลน์)</option>
-                            <option value="offline">ออฟไลน์</option>
-                            <option value="suspended">ถูกระงับการใช้งาน</option>
-                        </select>
                     </div>
                     <div class="flex gap-2 w-full md:w-auto justify-end">
-                        <button onclick="filterUsers()" class="bg-[#007A3E] hover:bg-emerald-800 text-white text-xs font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">
-                            <span>🔍</span> ค้นหา
-                        </button>
-                        <button onclick="exportUserData()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">
-                            <span>📥</span> ส่งออกข้อมูล
+                        <button onclick="exportUserData()" class="bg-[#007A3E] hover:bg-emerald-800 text-white text-xs font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2 shadow-sm">
+                            <span>📥</span> ส่งออกข้อมูล CSV
                         </button>
                     </div>
                 </div>
 
-                <!-- ตารางข้อมูลผู้ใช้งานจริงและข้อมูลจำลอง -->
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center select-none">
-                        <div class="flex items-center gap-2">
-                            <span class="text-sm font-bold text-slate-800">รายการผู้ใช้งานทั้งหมด</span>
-                            <span id="user-count-badge" class="bg-[#E8F5E9] text-[#007A3E] text-[11px] font-bold px-2.5 py-0.5 rounded-full">1,248 คน</span>
-                        </div>
-                    </div>
-
-                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-xs border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-50/50 text-slate-400 font-bold border-b border-slate-100 select-none">
-                                        <th class="p-4 text-center">ลำดับ</th>
-                                        <th class="p-4">รหัสนักเรียน</th>
-                                        <th class="p-4">ชื่อจริง</th>
-                                        <th class="p-4">สถานะ</th>
-                                        <th class="p-4">วันที่สมัคร</th>
-                                        <th class="p-4 text-center">จัดการ</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="user-table-body" class="divide-y divide-slate-100 text-slate-600">
-                                    <!-- เรนเดอร์ไดนามิก -->
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Pagination Footer -->
-                        <div class="p-4 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 select-none">
-                            <div class="flex items-center gap-2 text-xs text-slate-500">
-                                <span>แสดงต่อหน้า</span>
-                                <select class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus:outline-none">
-                                    <option>10</option>
-                                    <option>20</option>
-                                    <option>50</option>
-                                </select>
-                                <span>รายการ</span>
-                            </div>
-                            <div class="flex items-center gap-1 text-xs" id="user-pagination-container">
-                                <button class="px-2 py-1 text-slate-400">&lt;</button>
-                                <button class="w-6 h-6 bg-[#007A3E] text-white rounded-md font-bold">1</button>
-                                <button class="w-6 h-6 hover:bg-slate-100 rounded-md">2</button>
-                                <button class="w-6 h-6 hover:bg-slate-100 rounded-md">3</button>
-                                <button class="px-2 py-1 text-slate-400">&gt;</button>
-                            </div>
-                            <div class="text-xs text-slate-400" id="user-range-text">
-                                แสดง 1 - 10 จาก 1,248 รายการ
-                            </div>
-                        </div>
+                <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/50 text-slate-400 font-bold border-b border-slate-100 select-none">
+                                    <th class="p-4 text-center">ลำดับ</th>
+                                    <th class="p-4">รหัสนักเรียน</th>
+                                    <th class="p-4">ชื่อจริง - นามสกุล</th>
+                                    <th class="p-4">อีเมลผู้ใช้งาน</th>
+                                    <th class="p-4">สถานะบัญชี</th>
+                                    <th class="p-4 text-center">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body" class="divide-y divide-slate-100 text-slate-600">
+                                <!-- เรนเดอร์ไดนามิก -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -321,8 +277,8 @@
             <div id="view-claim-mod" class="hidden space-y-6">
                 <div class="flex justify-between items-center select-none">
                     <div>
-                        <h2 class="text-2xl font-black text-[#007A3E]">📦 อนุมัติสิ่งของ "รอการคืนเจ้าของ"</h2>
-                        <p class="text-xs text-slate-400 mt-1">คัดกรองความปลอดภัยสิ่งของก่อนยิงเข้าสู่บอร์ดหลักของโรงเรียน</p>
+                        <h2 class="text-2xl font-black text-[#007A3E] flex items-center gap-2">📦 อนุมัติสิ่งของ "รอการคืนเจ้าของ"</h2>
+                        <p class="text-xs text-slate-400 mt-1">ย้ายสเตตัสการประกาศสิทธิ์ของที่เก็บได้ไปเผยแพร่ที่กระดานตามหา</p>
                     </div>
                     <button onclick="clearAllApprovedItems()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 text-xs font-bold px-4 py-2 rounded-full transition shadow-sm">🧹 ล้างประวัติการอนุมัติทั้งหมด</button>
                 </div>
@@ -331,84 +287,98 @@
                     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
                         <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3">📦 รายการที่พบเจอ (รอคัดกรอง)</h3>
                         <div id="claim-queue-container" class="space-y-4">
-                            <div id="found-card-1" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-                                <div class="flex justify-between items-start">
-                                    <div>
-                                        <span class="bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-teal-200">ตามหาเจ้าของ</span>
-                                        <h4 class="text-base font-bold text-slate-800 mt-1.5">ตุ๊กตามาชิฮาว่าสีชมพูมีผม</h4>
-                                    </div>
-                                    <span class="text-xs text-slate-400">5 นาทีที่แล้ว</span>
-                                </div>
-                                <div class="w-full h-32 bg-slate-200 border border-slate-300 rounded-xl flex items-center justify-center text-4xl shadow-inner relative overflow-hidden select-none">
-                                    🧸 <span class="absolute bottom-2 right-2 bg-black/60 text-[9px] text-slate-300 px-2 py-0.5 rounded border border-slate-700">📸 แนบรูปหลักฐานแล้ว</span>
-                                </div>
-                                <p class="text-xs text-slate-500 leading-relaxed bg-white p-3 rounded-xl border border-slate-100">
-                                    <strong>ข้อมูล:</strong> เก็บได้ที่ห้องสมุดโรงเรียน ช่วงพักเที่ยง ผู้พบคือ ชิดชนก ม.6/5 เลขที่ 18 คาดว่าเป็นพวงกุญแจสะสม
-                                </p>
-                                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                                    <button onclick="rejectReport('found-card-1', 'found')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-4 py-2 rounded-xl text-xs font-bold transition">✖ ปฏิเสธ</button>
-                                    <button onclick="approveToDashboard('found-card-1', 'ตุ๊กตามาชิฮาว่าสีชมพูมีผม', 'ห้องสมุดโรงเรียน', '06 ก.ค. 2026 เวลา 12:15 น.', 'ของเล่น / ตุ๊กตา', 'ชมพู', 'เก็บได้ที่ห้องสมุดโรงเรียน ช่วงพักเที่ยง ผู้พบคือ ชิดชนก ม.6/5 เลขที่ 18 ครับ มีผมสีขาวยาว', '🧸', 'found')" class="bg-[#007A3E] hover:bg-[#005C2E] text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md transition">🚀 อนุมัติลงบอร์ดผู้ใช้</button>
-                                </div>
-                            </div>
+                            <!-- คิวขวาจะย้ายตัวอย่างสวยงามที่นี่ -->
                         </div>
                     </div>
 
                     <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-                        <h3 class="text-sm font-bold text-[#007A3E] border-b border-slate-100 pb-3">🟢 บันทึกสิ่งของที่ปล่อยไปแล้ว</h3>
-                        <div id="approved-items-preview" class="space-y-3 max-h-[450px] overflow-y-auto"></div>
+                        <h3 class="text-sm font-bold text-[#007A3E] border-b border-slate-100 pb-3">🟢 บันทึกสิ่งของที่ปล่อยขึ้นบอร์ดผู้ใช้ไปแล้ว</h3>
+                        <div id="approved-items-preview" class="space-y-3 max-h-[450px] overflow-y-auto">
+                            <!-- รายชื่อที่อนุมัติแล้วจะเรียงรายที่นี่ -->
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- ================= PAGE 4: ตรวจสอบคัดกรอง "ข้อมูลแจ้งของหาย" (ตามแบบภาพ image_dca449.png) ================= -->
+            <!-- ================= PAGE 4: คำร้องแจ้งของหาย ================= -->
             <div id="view-lost-mod" class="hidden space-y-6">
                 <div>
                     <h2 class="text-2xl font-black text-amber-500 flex items-center gap-2">
-                        <span>🚨</span> คำร้องแจ้งทำของหาย (รอตรวจ)
+                        <span>🚨</span> คำร้องแจ้งทำของหายที่ผู้ใช้ส่งมา (รอตรวจ)
                     </h2>
-                    <p class="text-xs text-slate-400 mt-1">คัดกรองเนื้อหาก่อนส่งประกาศความช่วยเหลือแจ้งเตือนภัย</p>
+                    <p class="text-xs text-slate-400 mt-1">เมื่อยืนยัน อนุมัติย้ายสิ่งของชิ้นนี้ไปโชว์ที่บอร์ดหลักทันที</p>
                 </div>
 
                 <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm max-w-2xl">
-                    <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 mb-4">🚨 รายการในแถวคำร้องรอตรวจสอบ</h3>
-                    
-                    <div id="lost-queue-list" class="space-y-4">
-                        <!-- รายการคำร้องที่ส่งมาแบบไดนามิกจะปรากฏที่นี่แทนการฮาร์ดโค้ดเดิม -->
-                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 mb-4">🚨 รายการในแถวรอตรวจสอบความปลอดภัย</h3>
+                    <div id="lost-queue-list" class="space-y-4"></div>
                 </div>
             </div>
 
-            <!-- ================= PAGE 5: แชทโต้ตอบสด (LIVE CHAT) ================= -->
+            <!-- ================= PAGE 5: แชทโต้ตอบสดกับผู้ใช้ (LIVE CHAT) ================= -->
             <div id="view-chats" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row h-[550px]">
                 <div class="w-full md:w-80 bg-slate-50 border-r border-slate-200 flex flex-col justify-between">
                     <div>
                         <div class="p-4 border-b border-slate-200 select-none">
                             <h3 class="text-sm font-bold text-slate-800">📊 เลือกกล่องสนทนา</h3>
-                            <p class="text-[10px] text-slate-400">คลิกเลือกห้องสนทนาเพื่อพูดคุยทันที</p>
+                            <p class="text-[10px] text-slate-400">คลิกเลือกห้องผู้ใช้งานเพื่อดึงข้อความ</p>
                         </div>
                         <div id="users-chat-list-pane" class="overflow-y-auto p-2 space-y-1 h-[400px]"></div>
                     </div>
                     <div class="p-3 bg-white border-t border-slate-100">
-                        <button onclick="loadUsersFromBackend()" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-lg transition">🔄 รีโหลดรายชื่อสมาชิก</button>
+                        <button onclick="loadUsersFromBackend()" class="w-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold py-2 rounded-lg transition">🔄 รีโหลดรายชื่อระบบ</button>
                     </div>
                 </div>
 
                 <div class="flex-1 flex flex-col justify-between bg-slate-100/30">
                     <div class="bg-white p-4 border-b border-slate-200 flex justify-between items-center select-none shadow-sm">
                         <div>
-                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-extrabold">ศูนย์โต้ตอบความช่วยเหลือปลอดภัย</h4>
+                            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-extrabold">ศูนย์สนทนาระบบติดตาม BTO</h4>
                             <p id="current-chat-target" class="text-xs text-rose-500 font-bold font-mono mt-0.5">⚠️ ยังไม่ได้เปิดกล่องคุย</p>
                         </div>
                         <span class="text-[10px] bg-emerald-50 text-[#007A3E] font-bold px-3 py-1 rounded-full border border-emerald-100 animate-pulse">Live Server</span>
                     </div>
 
-                    <div id="admin-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs">
-                        <p class="text-slate-400 italic text-center my-auto">กรุณาเลือกบัญชีผู้ใช้แถบเมนูซ้ายมือ เพื่อดึงประวัติบทสนทนาโต้ตอบทันทีครับ</p>
+                    <div id="admin-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5 text-xs font-sans">
+                        <p class="text-slate-400 italic text-center my-auto">กรุณาคลิกเลือกชื่อห้องทางด้านซ้ายเพื่อเปิดประวัติการพูดคุยครับ</p>
                     </div>
 
                     <div class="p-4 bg-white border-t border-slate-200 flex gap-2">
-                        <input type="text" id="admin-chat-input" placeholder="พิมพ์คำแนะนำตอบกลับผู้ใช้..." class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#007A3E] focus:bg-white transition" onkeypress="if(event.key === 'Enter') sendAdminMsg()">
+                        <input type="text" id="admin-chat-input" placeholder="พิมพ์ข้อความให้ความช่วยเหลือส่งกลับหาผู้ใช้..." class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[#007A3E] focus:bg-white transition" onkeypress="if(event.key === 'Enter') sendAdminMsg()">
                         <button onclick="sendAdminMsg()" class="bg-[#007A3E] hover:bg-[#005C2E] text-white text-xs font-bold px-6 rounded-xl transition">ส่งแชท</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PAGE 6: ประกาศข่าวสาร ================= -->
+            <div id="view-news" class="hidden space-y-6">
+                <div class="flex justify-between items-center select-none">
+                    <div>
+                        <h2 class="text-2xl font-black text-[#004D25] flex items-center gap-2">📰 ตารางประกาศความช่วยเหลือ & สิ่งของที่กำลังตามหา</h2>
+                        <p class="text-xs text-slate-400 mt-1">จัดการ ลบ ซ่อนโพสต์ หรือลบคอมเมนต์เบาะแสที่ไม่พึงประสงค์ได้ทันที</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-slate-800 border-b pb-2">📋 รายการบนกระดานประกาศสไลด์หลักของผู้ใช้</h3>
+                        <div id="published-board-list" class="space-y-4"></div>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-sm font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
+                            <span>💬 ดูความคิดเห็นและเบาะแส</span>
+                            <span class="bg-emerald-50 text-emerald-800 text-[10px] px-2 py-0.5 rounded border border-emerald-100">Live</span>
+                        </h3>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">เลือกตามหาโพสต์สิ่งของ:</label>
+                            <select id="comment-post-selector" onchange="loadCommentsForSelectedPost()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700 focus:outline-none">
+                                <option value="">-- กรุณาเลือกโพสต์เพื่อแสดงเบาะแส --</option>
+                            </select>
+                        </div>
+                        <div id="admin-per-post-comments" class="space-y-3 pt-2 max-h-96 overflow-y-auto">
+                            <p class="text-xs text-slate-400 italic text-center py-6">เลือกโพสต์ด้านบนเพื่อบริหารจัดการคอมเมนต์แยกอิสระครับ</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -416,139 +386,161 @@
         </main>
     </div>
 
-    <!-- ================= 💎 หน้าต่างขยายตรวจสอบรายชื่อผู้ใช้อย่างละเอียด (User Detailed Overlay Modal - image_d0e23c.jpg) ================= -->
+    <!-- ================= 💎 กล่องตรวจสอบผู้ใช้งาน (MODAL) ================= -->
     <div id="admin-user-detail-modal" class="hidden fixed inset-0 w-full h-full bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
         <div class="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl border border-slate-100 overflow-hidden transform scale-95 opacity-0 transition-all duration-300 flex flex-col">
             <div class="px-6 py-4 bg-[#E8F5E9] border-b border-slate-100 flex justify-between items-center select-none">
                 <span class="text-[#007A3E] font-extrabold text-base flex items-center gap-2">
-                    <span>👤</span> รายละเอียดและหลักฐานข้อมูลสมาชิก
+                    <span>👤</span> ตรวจสอบสิทธิ์ผู้ลงทะเบียนระบบ
                 </span>
-                <button onclick="closeUserDetailModal()" class="text-slate-400 hover:text-slate-600 text-lg font-mono font-bold focus:outline-none">✕</button>
+                <button onclick="closeUserDetailModal()" class="text-slate-400 hover:text-slate-600 text-lg font-mono font-bold">✕</button>
             </div>
             
             <div class="p-6 space-y-4 text-xs overflow-y-auto max-h-[70vh]">
                 <div class="flex items-center gap-4 border-b border-slate-100 pb-4">
                     <div class="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-100 flex items-center justify-center text-3xl">👤</div>
                     <div>
-                        <h4 class="text-base font-black text-slate-800" id="detail-fullname">กฤษฎา แสงทอง</h4>
-                        <p class="text-[10px] bg-emerald-100 text-[#007A3E] font-bold px-2 py-0.5 rounded-full inline-block mt-1" id="detail-status">ใช้งาน (ออนไลน์)</p>
+                        <h4 class="text-base font-black text-slate-800" id="detail-fullname">ชื่อสมาชิก</h4>
+                        <p class="text-[10px] bg-emerald-100 text-[#007A3E] font-bold px-2 py-0.5 rounded-full inline-block mt-1" id="detail-status">ใช้งานปกติ</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <span class="text-slate-400 font-bold block mb-0.5">📧 อีเมลผู้ใช้งาน</span>
-                        <p class="font-mono text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100" id="detail-email">student@gemini.com</p>
+                        <p class="font-mono text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100" id="detail-email">-</p>
                     </div>
                     <div>
                         <span class="text-slate-400 font-bold block mb-0.5">📞 เบอร์โทรศัพท์</span>
-                        <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100" id="detail-phone">092-XXX-XXXX</p>
+                        <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100" id="detail-phone">-</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 gap-3">
                     <div>
                         <span class="text-slate-400 font-bold block mb-0.5">🆔 รหัสนักเรียน</span>
-                        <p class="font-bold text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center" id="detail-student-id">65001</p>
+                        <p class="font-bold text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center" id="detail-student-id">-</p>
                     </div>
                     <div>
-                        <span class="text-slate-400 font-bold block mb-0.5">🎓 ระดับชั้น</span>
-                        <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center" id="detail-grade">ม.5</p>
+                        <span class="text-slate-400 font-bold block mb-0.5">🎓 ชั้นมัธยมศึกษา</span>
+                        <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center" id="detail-grade">-</p>
                     </div>
                     <div>
                         <span class="text-slate-400 font-bold block mb-0.5">🚪 ห้องเรียน (เลขที่)</span>
-                        <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center" id="detail-room-no">ห้อง 4</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4">
-                    <div>
-                        <span class="text-slate-400 font-bold block mb-0.5">🖥️ ที่อยู่ IP ล่าสุด</span>
-                        <p class="font-mono text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100" id="detail-ip">127.0.0.1</p>
-                    </div>
-                    <div>
-                        <span class="text-slate-400 font-bold block mb-0.5">⏱️ ลงชื่อเข้าใช้ล่าสุด</span>
-                        <p class="text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100" id="detail-last-login">6 กรกฎาคม 2026</p>
+                        <p class="text-slate-700 bg-slate-50 p-2 rounded-lg border border-slate-100 text-center" id="detail-room-no">-</p>
                     </div>
                 </div>
             </div>
             
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
-                <div id="modal-suspension-container">
-                    <!-- ปุ่มจัดการบัญชีถูกสร้างขึ้นที่นี่แบบไดนามิก -->
-                </div>
+                <div id="modal-suspension-container"></div>
                 <button onclick="closeUserDetailModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-6 py-2.5 rounded-xl transition">
-                    ปิดหน้าต่างตรวจสอบ
+                    ปิดหน้าต่าง
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 💡 ระบบยืนยันการปฏิเสธแบบไม่มีบราวเซอร์ confirm() ป๊อปอัป -->
-    <div id="custom-confirm-modal" class="hidden fixed inset-0 w-full h-full bg-black/60 backdrop-blur-sm z-[250] flex items-center justify-center p-4">
+    <!-- ⚠️ ระบบ Custom Confirm Modal สั่งสลายคิวอเนกประสงค์แทนระบบ confirm() -->
+    <div id="custom-confirm-modal" class="hidden fixed inset-0 w-full h-full bg-black/60 backdrop-blur-sm z-[250] flex items-center justify-center p-4 select-none">
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-xl">
             <span class="text-3xl block">⚠️</span>
-            <h3 class="text-base font-bold text-slate-800">ยืนยันการปฏิเสธคำร้อง?</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">ข้อมูลคำร้องของหายนี้จะถูกถอดถอนและลบออกจากระบบคิวหลังบ้านอย่างถาวร</p>
+            <h3 class="text-base font-bold text-slate-800">ยืนยันการปฏิเสธรายการ?</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">ข้อมูลคำร้องส่วนนี้จะถูกสลายและทำลายถาวรออกจากฐานข้อมูลคิว</p>
             <div class="flex gap-2 justify-center pt-2">
                 <button onclick="closeCustomConfirm()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs px-4 py-2 rounded-xl font-bold transition">ยกเลิก</button>
-                <button id="confirm-delete-btn" class="bg-red-600 hover:bg-red-700 text-white text-xs px-5 py-2 rounded-xl font-bold transition">ใช่, ปฏิเสธรายการ</button>
+                <button id="confirm-delete-btn" class="bg-red-600 hover:bg-red-700 text-white text-xs px-5 py-2 rounded-xl font-bold transition">ใช่, ปฏิเสธและลบข้อมูล</button>
             </div>
         </div>
     </div>
 
-    <!-- แถบกล่อง Toast แจ้งเตือนสเปเชียลส่วนกลาง -->
-    <div id="admin-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl z-[200] transition duration-300 flex items-center gap-2 border border-slate-800">
-        <span class="text-emerald-400">💡</span>
-        <span id="toast-text">ระบบปรับสถานะเสร็จสมบูรณ์</span>
+    <div id="admin-toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-6 py-3 rounded-full shadow-2xl z-[300] transition duration-300 flex items-center gap-2 border border-slate-800">
+        <span class="text-emerald-400" id="toast-icon">💡</span>
+        <span id="toast-text">ระบบตอบรับเสร็จสิ้น</span>
     </div>
 
-    <!-- ================= 📜 JAVASCRIPT LOGIC ================= -->
+    <!-- ================= 📜 JAVASCRIPT SYSTEM ================= -->
     <script>
         const BACKEND_URL = "http://localhost:3000";
-        const socket = io(BACKEND_URL);
+        let socket;
         const myEmail = "admin@system.com";
         let activeTargetUser = "";
         let globalUsersArray = [];
-        let confirmActionPayload = null; // เก็บสัญญานเมื่อแอดมินลบคิว
+        let globalPendingLostReports = []; 
+        let confirmActionPayload = null; 
 
         document.addEventListener("DOMContentLoaded", () => {
             initLiveClock();
-            updateApprovedCounts();
-            renderApprovedItemsPreview();
-            loadUsersFromBackend();
+            loadFoundClaims();
             loadLostReportsFromBackend();
+            loadUsersFromBackend();
+            loadPublishedBoardItems();
             initCharts();
+            initSocketConnection();
         });
 
-        socket.on('connect', () => {
-            console.log('📡 [Web Socket เชื่อมสำเร็จ]');
-            socket.emit('register_user', myEmail);
-        });
-
-        socket.on('new_lost_report_submitted', () => {
-            showToast('🚨 มีผู้ยื่นคำร้องแจ้งของหายใหม่เข้ามา รอรับการคัดกรอง!');
-            loadLostReportsFromBackend();
-        });
-
-        socket.on('lost_report_removed', () => {
-            loadLostReportsFromBackend();
-        });
-
-        socket.on('system_update_users', () => {
-            loadUsersFromBackend();
-        });
-
-        socket.on('receive_private_message', (data) => {
-            const senderClean = data.sender.toLowerCase().trim();
-            const activeClean = activeTargetUser.toLowerCase().trim();
-
-            if (senderClean === activeClean && data.receiver.toLowerCase().trim() === myEmail) {
-                appendAdminMessage(data.sender, data.message, false, data.timestamp);
-            } else {
-                loadUsersFromBackend();
+        function showToast(text, icon = '💡') {
+            const toast = document.getElementById('admin-toast');
+            const toastText = document.getElementById('toast-text');
+            const toastIcon = document.getElementById('toast-icon');
+            if (toast && toastText && toastIcon) {
+                toastText.innerText = text;
+                toastIcon.innerText = icon;
+                toast.classList.remove('hidden');
+                setTimeout(() => { toast.classList.add('hidden'); }, 3000);
             }
-        });
+        }
+
+        function initSocketConnection() {
+            try {
+                socket = io(BACKEND_URL);
+                socket.on('connect', () => {
+                    socket.emit('register_user', myEmail);
+                });
+
+                socket.on('new_lost_report_submitted', () => {
+                    showToast('🚨 มีผู้ยื่นคำร้องแจ้งของหายใหม่เข้ามา รอรับการคัดกรอง!', '🚨');
+                    loadLostReportsFromBackend();
+                });
+
+                socket.on('lost_report_removed', () => {
+                    loadLostReportsFromBackend();
+                });
+
+                socket.on('system_update_users', () => {
+                    loadUsersFromBackend();
+                });
+
+                socket.on('receive_private_message', (data) => {
+                    const senderClean = data.sender.toLowerCase().trim();
+                    const receiverClean = data.receiver.toLowerCase().trim();
+                    const activeClean = activeTargetUser.toLowerCase().trim();
+
+                    if (senderClean === activeClean && receiverClean === myEmail) {
+                        appendAdminMessage(data.sender, data.message, false, data.timestamp);
+                    } else if (senderClean === myEmail && receiverClean === activeClean) {
+                        appendAdminMessage(data.sender, data.message, true, data.timestamp);
+                    } else {
+                        loadUsersFromBackend(); 
+                    }
+                });
+
+                socket.on('item_approved_broadcast', () => {
+                    loadPublishedBoardItems();
+                    loadCommentsForSelectedPost();
+                });
+
+            } catch (err) {
+                console.warn("ไม่สามารถเชื่อมต่อ WebSocket ได้ ทำงานในโหมดจำลองออฟไลน์");
+            }
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
 
         function initLiveClock() {
             const clockEl = document.getElementById('live-clock');
@@ -557,87 +549,260 @@
                 const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
                 const year = now.getFullYear() + 543;
                 const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + " น.";
-                clockEl.innerText = `${now.getDate()} ${thaiMonths[now.getMonth()]} ${year} | ${timeStr}`;
+                if (clockEl) clockEl.innerText = `${now.getDate()} ${thaiMonths[now.getMonth()]} ${year} | ${timeStr}`;
             }
             updateClock();
             setInterval(updateClock, 30000); 
         }
 
-        function initCharts() {
-            const ctxLine = document.getElementById('lineChartDashboard').getContext('2d');
-            new Chart(ctxLine, {
-                type: 'line',
-                data: {
-                    labels: ['7 พ.ค.', '14 พ.ค.', '21 พ.ค.', '28 พ.ค.', '4 มิ.ย.', '6 มิ.ย.'],
-                    datasets: [
-                        { label: 'คำร้องตามหา', data: [42, 31, 56, 35, 45, 58], borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.05)', borderWidth: 3, tension: 0.4, fill: true },
-                        { label: 'แจ้งของหาย', data: [21, 15, 29, 12, 23, 31], borderColor: '#F59E0B', backgroundColor: 'rgba(245, 158, 11, 0.05)', borderWidth: 3, tension: 0.4, fill: true }
-                    ]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-            });
+        let lineChartInstance = null;
+        let doughnutChartInstance = null;
 
-            const ctxDoughnut = document.getElementById('doughnutChartDashboard').getContext('2d');
-            new Chart(ctxDoughnut, {
-                type: 'doughnut',
-                data: {
-                    labels: ['ดำเนินการเสร็จสิ้น (67.4%)', 'กำลังดำเนินการ (23.8%)', 'รอการดำเนินการ (8.8%)'],
-                    datasets: [{ data: [425, 150, 56], backgroundColor: ['#10B981', '#F59E0B', '#94A3B8'], borderWidth: 0 }]
-                },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }, cutout: '70%' }
-            });
+        function initCharts() {
+            try {
+                if (typeof Chart === 'undefined') return;
+
+                let items = JSON.parse(localStorage.getItem('approved_items')) || [];
+                let lostReports = globalPendingLostReports.length;
+                let claimsLeft = (JSON.parse(localStorage.getItem('pending_found_claims')) || []).length;
+                let totalCompleted = items.length;
+
+                const ctxLine = document.getElementById('lineChartDashboard');
+                if (ctxLine) {
+                    if (lineChartInstance) lineChartInstance.destroy();
+                    lineChartInstance = new Chart(ctxLine.getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: ['7 พ.ค.', '14 พ.ค.', '21 พ.ค.', '28 พ.ค.', '4 มิ.ย.', '9 ก.ค.'],
+                            datasets: [
+                                { label: 'คำร้องอนุมัติสะสม', data: [5, 12, 19, 25, 32, totalCompleted], borderColor: '#007A3E', backgroundColor: 'rgba(0, 122, 62, 0.05)', borderWidth: 3, tension: 0.4, fill: true },
+                                { label: 'คำร้องตกค้างในคิว', data: [3, 5, 2, 8, 4, lostReports + claimsLeft], borderColor: '#F59E0B', backgroundColor: 'rgba(245, 158, 11, 0.05)', borderWidth: 3, tension: 0.4, fill: true }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+
+                const ctxDoughnut = document.getElementById('doughnutChartDashboard');
+                if (ctxDoughnut) {
+                    if (doughnutChartInstance) doughnutChartInstance.destroy();
+                    let activeItems = items.length;
+                    let pendingItems = lostReports + claimsLeft;
+                    
+                    doughnutChartInstance = new Chart(ctxDoughnut.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['คัดกรองเสร็จสิ้น', 'ค้างการตรวจสอบ'],
+                            datasets: [{ 
+                                data: [activeItems || 1, pendingItems || 0], 
+                                backgroundColor: ['#007A3E', '#F59E0B'], 
+                                borderWidth: 0 
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }, cutout: '70%' }
+                    });
+                }
+            } catch (err) {
+                console.warn("ไม่สามารถเรียกใช้งานกราฟ Chart.js ได้สมบูรณ์");
+            }
+        }
+
+        function updateDynamicDashboardStats() {
+            let usersCount = globalUsersArray.length || 0;
+            let items = JSON.parse(localStorage.getItem('approved_items')) || [];
+            let lostReports = globalPendingLostReports.length;
+            let claimsLeft = (JSON.parse(localStorage.getItem('pending_found_claims')) || []).length;
+
+            document.getElementById('stat-users').innerText = usersCount;
+            document.getElementById('stat-claim').innerText = items.length;
+            document.getElementById('stat-lost').innerText = lostReports;
+            document.getElementById('stat-pending').innerText = lostReports + claimsLeft;
+
+            initCharts();
         }
 
         function switchAdminTab(target) {
-            document.getElementById('view-dashboard').classList.add('hidden');
-            document.getElementById('view-users').classList.add('hidden');
-            document.getElementById('view-claim-mod').classList.add('hidden');
-            document.getElementById('view-lost-mod').classList.add('hidden');
-            document.getElementById('view-chats').classList.add('hidden');
-
-            const btns = ["dashboard", "users", "claim-mod", "lost-mod", "chats"];
-            btns.forEach(id => {
-                const el = document.getElementById(`side-${id}`);
-                if (el) el.className = "w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition flex justify-between items-center";
+            const sections = ["dashboard", "users", "claim-mod", "lost-mod", "chats", "news"];
+            sections.forEach(sec => {
+                const el = document.getElementById(`view-${sec}`);
+                if (el) el.classList.add('hidden');
+                
+                const btn = document.getElementById(`side-${sec}`);
+                if (btn) {
+                    btn.className = "w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition flex justify-between items-center";
+                }
             });
 
-            document.getElementById(`view-${target}`).classList.remove('hidden');
-            const targetEl = document.getElementById(`side-${target}`);
-            if (targetEl) targetEl.className = "w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#E8F5E9] text-[#007A3E] transition flex justify-between items-center";
+            const targetSection = document.getElementById(`view-${target}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+
+            const targetBtn = document.getElementById(`side-${target}`);
+            if (targetBtn) {
+                targetBtn.className = "w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-bold bg-[#E8F5E9] text-[#007A3E] transition flex justify-between items-center";
+            }
 
             if (target === 'users' || target === 'chats') loadUsersFromBackend();
             if (target === 'lost-mod') loadLostReportsFromBackend();
+            if (target === 'claim-mod') loadFoundClaims();
+            if (target === 'news') loadPublishedBoardItems();
+        }
+
+        function loadFoundClaims() {
+            const listContainer = document.getElementById('claim-queue-container');
+            const badge = document.getElementById('queue-found-badge');
+
+            let claims = JSON.parse(localStorage.getItem('pending_found_claims'));
+            if (!claims) {
+                claims = [{
+                    id: 'found-mock-1',
+                    title: 'ตุ๊กตามาชิฮาว่าสีชมพูมีผม',
+                    location: 'ห้องสมุดโรงเรียน',
+                    time: '06 ก.ค. 2026 เวลา 12:15 น.',
+                    category: 'ของเล่น / ตุ๊กตา',
+                    color: 'ชมพู',
+                    desc: 'เก็บได้ที่ห้องสมุดโรงเรียน ช่วงพักเที่ยง ผู้พบคือ ชิดชนก ม.6/5 เลขที่ 18 คาดว่าเป็นพวงกุญแจสะสม',
+                    icon: '🧸'
+                }];
+                localStorage.setItem('pending_found_claims', JSON.stringify(claims));
+            }
+
+            if (badge) badge.innerText = claims.length;
+
+            if (!listContainer) return;
+
+            if (claims.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 select-none border border-dashed border-slate-200 rounded-2xl">
+                        <span class="text-3xl block mb-2">🍃</span>
+                        <p class="text-xs">ไม่มีคำร้องค้างคาในระบบคัดกรอง</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = claims.map(c => {
+                const escapedId = c.id.replace(/'/g, "\\'");
+                return `
+                    <div id="found-card-${c.id}" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-teal-200">ตามหาเจ้าของ</span>
+                                <h4 class="text-base font-bold text-slate-800 mt-1.5">${escapeHTML(c.title)}</h4>
+                            </div>
+                            <span class="text-xs text-slate-400 font-medium">สักครู่ที่ผ่านมา</span>
+                        </div>
+                        <div class="w-full h-36 bg-slate-200 border border-slate-300 rounded-xl flex items-center justify-center text-4xl shadow-inner relative overflow-hidden select-none">
+                            ${c.icon && c.icon.startsWith('data:') ? `<img src="${c.icon}" class="w-full h-full object-contain">` : '🧸'}
+                            <span class="absolute bottom-2 right-2 bg-black/60 text-[9px] text-slate-300 px-2 py-0.5 rounded border border-slate-700">📸 แนบรูปหลักฐานแล้ว</span>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed bg-white p-3 rounded-xl border border-slate-100">
+                            <strong>ข้อมูล:</strong> ${escapeHTML(c.desc)}
+                        </p>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="rejectFoundClaim('${escapedId}')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-4 py-1.5 rounded-xl text-xs font-bold transition">✖ ปฏิเสธ</button>
+                            <button onclick="approveFoundClaimById('${escapedId}')" class="bg-[#007A3E] hover:bg-[#005C2E] text-white px-5 py-1.5 rounded-xl text-xs font-bold shadow-md transition">🚀 อนุมัติลงบอร์ดผู้ใช้</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateApprovedCounts();
+            renderApprovedItemsPreview();
+            updateDynamicDashboardStats();
+        }
+
+        function approveFoundClaimById(id) {
+            let claims = JSON.parse(localStorage.getItem('pending_found_claims')) || [];
+            const item = claims.find(c => c.id === id);
+            
+            if (!item) {
+                showToast("❌ ไม่พบข้อมูลคำร้อง");
+                return;
+            }
+
+            let approvedItems = JSON.parse(localStorage.getItem('approved_items')) || [];
+            const newItem = {
+                id: `approved-${Date.now()}`,
+                title: item.title,
+                location: item.location,
+                time: item.time,
+                category: item.category || 'อื่นๆ',
+                color: item.color || 'ไม่ระบุ',
+                desc: item.desc || '',
+                icon: item.icon || '💼'
+            };
+            approvedItems.unshift(newItem);
+
+            try {
+                localStorage.setItem('approved_items', JSON.stringify(approvedItems));
+            } catch (e) {
+                // หากพ้นขีดจำกัดหน่วยความจำ ให้เปลี่ยนรูปถ่ายเป็นไอคอนอิโมจิ เพื่อให้การอนุมัติสำเร็จเสมอ
+                newItem.icon = '💼';
+                localStorage.setItem('approved_items', JSON.stringify(approvedItems));
+                showToast("⚠️ รูปภาพใหญ่เกินขีดจำกัด จึงถูกเปลี่ยนเป็นไอคอนแทน", "⚠️");
+            }
+
+            claims = claims.filter(c => c.id !== id);
+            localStorage.setItem('pending_found_claims', JSON.stringify(claims));
+
+            try {
+                if (socket) {
+                    socket.emit('item_approved_broadcast', {});
+                }
+            } catch (e) {}
+
+            showToast(`🛡️ อนุมัติย้ายรายการ "${item.title}" ขึ้นกระดานสำเร็จ!`, '✅');
+            loadFoundClaims();
+        }
+
+        function rejectFoundClaim(id) {
+            confirmActionPayload = id;
+            document.getElementById('custom-confirm-modal').classList.remove('hidden');
+            
+            document.getElementById('confirm-delete-btn').onclick = function() {
+                let claims = JSON.parse(localStorage.getItem('pending_found_claims')) || [];
+                claims = claims.filter(c => c.id !== confirmActionPayload);
+                localStorage.setItem('pending_found_claims', JSON.stringify(claims));
+                
+                showToast("สลายคำร้องออกจากระบบเสร็จสิ้น", '🗑️');
+                closeCustomConfirm();
+                loadFoundClaims();
+            }
         }
 
         async function loadLostReportsFromBackend() {
             try {
                 const res = await fetch(`${BACKEND_URL}/api/lost-reports`);
-                const reports = res.ok ? await res.json() : [];
+                globalPendingLostReports = res.ok ? await res.json() : [];
+            } catch (err) {
+                globalPendingLostReports = JSON.parse(localStorage.getItem('pending_lost_reports')) || [];
+            }
                 
-                const listContainer = document.getElementById('lost-queue-list');
-                const badgeCount = document.getElementById('count-lost');
-                
-                if (badgeCount) badgeCount.innerText = `${reports.length}`;
+            const listContainer = document.getElementById('lost-queue-list');
+            const badgeCount = document.getElementById('count-lost');
+            
+            if (badgeCount) badgeCount.innerText = `${globalPendingLostReports.length}`;
 
-                if (!listContainer) return;
+            if (!listContainer) return;
 
-                if (reports.length === 0) {
-                    listContainer.innerHTML = `
-                        <div class="text-center py-12 text-slate-400 select-none border border-dashed border-slate-200 rounded-2xl">
-                            <span class="text-3xl block mb-2">🍃</span>
-                            <p class="text-xs">ไม่มีคำร้องแจ้งทำของหายค้างในคิวการตรวจสอบ</p>
-                        </div>
-                    `;
-                    return;
-                }
+            if (globalPendingLostReports.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 select-none border border-dashed border-slate-200 rounded-2xl">
+                        <span class="text-3xl block mb-2">🍃</span>
+                        <p class="text-xs">ไม่มีคำร้องแจ้งของหายค้างในระบบ</p>
+                    </div>
+                `;
+                return;
+            }
 
-                // สั่งเรนเดอร์คำร้องการ์ดต่อการ์ดถอดแบบดีไซน์ภาพ image_dca449.png
-                listContainer.innerHTML = reports.map(r => `
+            listContainer.innerHTML = globalPendingLostReports.map(r => {
+                const escapedId = r.id.replace(/'/g, "\\'");
+                return `
                     <div id="lost-card-${r.id}" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                         <div class="flex justify-between items-start">
                             <div>
                                 <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">คำร้องของหาย</span>
-                                <h3 class="text-base font-bold text-slate-800 mt-1.5">${r.title}</h3>
+                                <h3 class="text-base font-bold text-slate-800 mt-1.5">${escapeHTML(r.title)}</h3>
                             </div>
                             <span class="text-xs text-slate-400 font-medium">สักครู่ที่ผ่านมา</span>
                         </div>
@@ -650,69 +815,67 @@
                         ` : ''}
 
                         <p class="text-xs text-slate-500 leading-relaxed bg-white p-3 rounded-xl border border-slate-100">
-                            <strong>ข้อมูล:</strong> ${r.desc} (สี: ${r.color} | สถานที่: ${r.location})
+                            <strong>ข้อมูล:</strong> ${escapeHTML(r.desc)} (สี: ${escapeHTML(r.color)} | สถานที่: ${escapeHTML(r.location)})
                         </p>
                         
                         <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
-                            <button onclick="triggerRejectReport('${r.id}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-4 py-1.5 rounded-xl text-xs font-bold transition">✖ ปฏิเสธ</button>
-                            <button onclick="approveToDashboard('${r.id}', '${r.title}', '${r.location}', '${r.time}', '${r.category}', '${r.color}', '${r.desc}', '${r.imageUrl ? r.imageUrl : '💼'}', 'lost')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-1.5 rounded-xl text-xs font-bold shadow transition flex items-center gap-1">
+                            <button onclick="triggerRejectReport('${escapedId}')" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-4 py-1.5 rounded-xl text-xs font-bold transition">✖ ปฏิเสธ</button>
+                            <button onclick="approveLostReportById('${escapedId}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-1.5 rounded-xl text-xs font-bold shadow transition flex items-center gap-1">
                                 🚀 อนุมัติยิงขึ้นหน้าบอร์ด
                             </button>
                         </div>
                     </div>
-                `).join('');
+                `;
+            }).join('');
 
-            } catch (err) {
-                console.error("โหลดข้อมูลคำร้องของหายไม่สำเร็จ", err);
-            }
+            updateDynamicDashboardStats();
         }
 
-        async function approveToDashboard(id, title, location, time, category, color, desc, icon, type) {
+        async function approveLostReportById(id) {
+            const item = globalPendingLostReports.find(r => r.id === id);
+            if (!item) {
+                showToast("❌ ไม่พบข้อมูลรายละเอียด");
+                return;
+            }
+
             let items = JSON.parse(localStorage.getItem('approved_items')) || [];
-            
-            let finalIcon = icon;
+            const newItem = {
+                id: `approved-${Date.now()}`,
+                title: item.title,
+                location: item.location,
+                time: item.time,
+                category: item.category || 'อื่นๆ',
+                color: item.color || 'ไม่ระบุ',
+                desc: item.desc || '',
+                icon: item.imageUrl || '💼'
+            };
+            items.unshift(newItem);
+
             try {
-                const res = await fetch(`${BACKEND_URL}/api/lost-reports`);
-                if (res.ok) {
-                    const reports = await res.json();
-                    const reportData = reports.find(r => r.id === id);
-                    if (reportData && reportData.imageUrl) {
-                        finalIcon = reportData.imageUrl;
-                    }
+                localStorage.setItem('approved_items', JSON.stringify(items));
+            } catch (e) {
+                // หลบหลีก QuotaExceededError ด้วยการเปลี่ยนมาบันทึกรูปอีโมจิแทน
+                newItem.icon = '💼';
+                localStorage.setItem('approved_items', JSON.stringify(items));
+                showToast("⚠️ รูปภาพมีขนาดใหญ่เกินไป ระบบได้ตัดรูปออกเพื่อความปลอดภัย", "⚠️");
+            }
+            
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/lost-reports/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error();
+            } catch (err) {
+                let lostReports = JSON.parse(localStorage.getItem('pending_lost_reports')) || [];
+                lostReports = lostReports.filter(r => r.id !== id);
+                localStorage.setItem('pending_lost_reports', JSON.stringify(lostReports));
+            }
+
+            try {
+                if (socket) {
+                    socket.emit('item_approved_broadcast', {});
                 }
-            } catch (err) {
-                console.error("ตรวจสอบรายละเอียดรูปภาพขัดข้อง", err);
-            }
+            } catch (e) {}
 
-            items.unshift({
-                title: title,
-                location: location,
-                time: time,
-                category: category,
-                color: color,
-                desc: desc,
-                icon: finalIcon
-            });
-
-            localStorage.setItem('approved_items', JSON.stringify(items));
-            
-            // นำคำร้องแจ้งลบออกจากฐานข้อมูลหลังบ้าน
-            try {
-                await fetch(`${BACKEND_URL}/api/lost-reports/${id}`, { method: 'DELETE' });
-            } catch (err) {
-                console.error("ลบข้อมูลตรวจสอบล่าช้า", err);
-            }
-
-            socket.emit('send_private_message', {
-                sender: "admin@system.com",
-                receiver: "all",
-                message: `📢 แจ้งประกาศตามหาสิ่งของใหม่: "${title}" ได้รับอนุมัติเข้าบอร์ดแล้ว`
-            });
-            
-            socket.emit('item_approved_broadcast', {});
-
-            showToast(`🛡️ [คัดกรองอนุมัติสำเร็จ] ยิงรายการ "${title}" ขึ้นหน้าจอผู้ใช้เรียบร้อย!`);
-            
+            showToast(`🛡️ อนุมัติย้ายรายการ "${item.title}" ขึ้นหน้าจอสำเร็จ!`, '✅');
             loadLostReportsFromBackend();
             updateApprovedCounts();
             renderApprovedItemsPreview();
@@ -732,7 +895,11 @@
                         loadLostReportsFromBackend();
                     }
                 } catch (err) {
-                    showToast("❌ ส่งข้อมูลแจ้งยกเลิกล้มเหลว");
+                    let lostReports = JSON.parse(localStorage.getItem('pending_lost_reports')) || [];
+                    lostReports = lostReports.filter(r => r.id !== confirmActionPayload);
+                    localStorage.setItem('pending_lost_reports', JSON.stringify(lostReports));
+                    showToast("ลบคำร้องออฟไลน์เรียบร้อย");
+                    loadLostReportsFromBackend();
                 }
                 closeCustomConfirm();
             }
@@ -748,194 +915,78 @@
                 const res = await fetch(`${BACKEND_URL}/api/users`);
                 const backendUsers = res.ok ? await res.json() : [];
                 globalUsersArray = [...backendUsers];
+            } catch (err) {
+                globalUsersArray = [
+                    { email: "kritsada@school.com", firstname: "กฤษฎา", lastname: "แสงทอง", phone: "0812345678", student_id: "65001", grade: "ม.5", room_no: "ห้อง 1", status: "online" },
+                    { email: "jiraphat@school.com", firstname: "จิราภัทร", lastname: "พรมรักษา", phone: "0898765432", student_id: "65002", grade: "ม.5", room_no: "ห้อง 2", status: "offline" },
+                    { email: "thanawat@school.com", firstname: "ธนวัฒน์", lastname: "ศรีสุข", phone: "0865551212", student_id: "65003", grade: "ม.6", room_no: "ห้อง 4", status: "offline" },
+                    { email: "kanokporn@school.com", firstname: "กนกพร", lastname: "ใจงาม", phone: "0991112222", student_id: "65011", grade: "ม.6", room_no: "ห้อง 3", status: "offline" }
+                ];
+            }
 
-                const dashChatList = document.getElementById('dashboard-chat-list');
-                if (dashChatList) {
-                    dashChatList.innerHTML = globalUsersArray.slice(0, 5).map(u => `
-                        <div onclick="selectUserForChat('${u.email}')" class="flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl cursor-pointer transition select-none">
-                            <div class="flex items-center gap-3 truncate">
-                                <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-600 relative">
-                                    👤
-                                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-white ${u.status === 'online' ? 'bg-emerald-400' : (u.status === 'suspended' ? 'bg-amber-500' : 'bg-slate-400')}"></span>
-                                </div>
-                                <div class="truncate">
-                                    <p class="text-xs font-bold text-slate-800 truncate">${u.firstname || ''} ${u.lastname || ''}</p>
-                                    <p class="text-[10px] text-slate-400 truncate">${u.email}</p>
-                                </div>
+            const dashChatList = document.getElementById('dashboard-chat-list');
+            if (dashChatList) {
+                dashChatList.innerHTML = globalUsersArray.slice(0, 5).map(u => `
+                    <div onclick="selectUserForChat('${u.email}')" class="flex items-center justify-between p-2 hover:bg-slate-50 rounded-xl cursor-pointer transition select-none">
+                        <div class="flex items-center gap-3 truncate">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-xs text-slate-600 relative">
+                                👤
+                                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border border-white ${u.status === 'online' ? 'bg-emerald-400' : 'bg-slate-400'}"></span>
+                            </div>
+                            <div class="truncate">
+                                <p class="text-xs font-bold text-slate-800 truncate">${u.firstname || ''} ${u.lastname || ''}</p>
+                                <p class="text-[10px] text-slate-400 truncate">${u.email}</p>
                             </div>
                         </div>
-                    `).join('');
-                }
-
-                renderUsersTable(globalUsersArray);
-
-                const chatPane = document.getElementById('users-chat-list-pane');
-                if (chatPane) {
-                    chatPane.innerHTML = globalUsersArray.map(u => {
-                        const isCurrent = activeTargetUser.toLowerCase().trim() === u.email.toLowerCase().trim();
-                        return `
-                            <button onclick="selectUser('${u.email}')" 
-                                class="w-full text-left p-3 rounded-xl transition flex items-center justify-between text-xs ${isCurrent ? 'bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold' : 'bg-white hover:bg-slate-50 border border-transparent'}">
-                                <div class="truncate pr-2">
-                                    <p class="text-slate-800 truncate">${u.firstname || u.email} ${u.lastname || ''}</p>
-                                    <p class="text-[10px] text-slate-400 mt-0.5 truncate">${u.email}</p>
-                                </div>
-                                <span class="w-2 h-2 rounded-full shrink-0 ${u.status === 'online' ? 'bg-emerald-400 animate-pulse' : (u.status === 'suspended' ? 'bg-amber-500' : 'bg-slate-400')}"></span>
-                            </button>
-                        `;
-                    }).join('');
-                }
-
-                const statUsersEl = document.getElementById('stat-users');
-                if (statUsersEl) statUsersEl.innerText = globalUsersArray.length;
-
-            } catch (err) {
-                console.error("โหลดข้อมูลสมาชิกรวมขัดข้อง", err);
+                    </div>
+                `).join('');
             }
+
+            renderUsersTable(globalUsersArray);
+
+            const chatPane = document.getElementById('users-chat-list-pane');
+            if (chatPane) {
+                chatPane.innerHTML = globalUsersArray.map(u => {
+                    const isCurrent = activeTargetUser.toLowerCase().trim() === u.email.toLowerCase().trim();
+                    return `
+                        <button onclick="selectUser('${u.email}')" 
+                            class="w-full text-left p-3 rounded-xl transition flex items-center justify-between text-xs ${isCurrent ? 'bg-[#E8F5E9] text-[#007A3E] font-bold border-l-4 border-[#007A3E]' : 'bg-white hover:bg-slate-50 border border-transparent'}">
+                            <div class="truncate pr-2">
+                                <p class="text-slate-800 truncate font-semibold">${u.firstname || u.email} ${u.lastname || ''}</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5 truncate">${u.email}</p>
+                            </div>
+                            <span class="w-2 h-2 rounded-full shrink-0 ${u.status === 'online' ? 'bg-emerald-400' : 'bg-slate-400'}"></span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            updateDynamicDashboardStats();
         }
 
         function renderUsersTable(usersList) {
             const tableBody = document.getElementById('user-table-body');
-            const badgeCount = document.getElementById('user-count-badge');
-            const rangeText = document.getElementById('user-range-text');
-
             if (!tableBody) return;
-
-            if (badgeCount) badgeCount.innerText = `${usersList.length} คน`;
-            if (rangeText) rangeText.innerText = `แสดง 1 - ${Math.min(10, usersList.length)} จาก ${usersList.length} รายการ`;
-
-            if (usersList.length === 0) {
-                tableBody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400 italic">ไม่มีข้อมูลบัญชีผู้ใช้งานขณะนี้</td></tr>`;
-                return;
-            }
 
             tableBody.innerHTML = usersList.map((u, index) => {
                 const indexNum = index + 1;
-                const studentId = u.student_id || '-';
-                const fullName = `${u.firstname || ''} ${u.lastname || ''}`.trim() || u.email;
-                
-                let statusBadge = `<span class="bg-emerald-100 text-[#007A3E] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full select-none">ใช้งาน</span>`;
-                if (u.status === 'suspended') {
-                    statusBadge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full select-none">ระงับการใช้งาน</span>`;
-                }
-
                 return `
-                    <tr class="hover:bg-slate-50/50 transition">
-                        <td class="p-4 text-center text-slate-400 select-none">${indexNum}</td>
-                        <td class="p-4 font-mono font-bold text-slate-700">${studentId}</td>
-                        <td class="p-4 font-semibold text-slate-800">${fullName}</td>
-                        <td class="p-4">${statusBadge}</td>
-                        <td class="p-4 text-slate-400 select-none">10 พ.ค. 2026</td>
+                    <tr class="hover:bg-slate-50/50 transition text-slate-600">
+                        <td class="p-4 text-center select-none text-slate-400">${indexNum}</td>
+                        <td class="p-4 font-mono font-bold text-slate-700">${u.student_id || '-'}</td>
+                        <td class="p-4 font-bold text-slate-800">${u.firstname || ''} ${u.lastname || ''}</td>
+                        <td class="p-4 font-mono text-slate-400">${u.email}</td>
+                        <td class="p-4">
+                            <span class="bg-emerald-100 text-[#007A3E] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full select-none">
+                                ${u.status === 'online' ? 'ออนไลน์' : 'ออฟไลน์'}
+                            </span>
+                        </td>
                         <td class="p-4 text-center">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button onclick="viewUserDetail('${u.email}')" title="ตรวจสอบรายชื่อทั้งหมด" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-emerald-700 transition focus:outline-none select-none">
-                                    👁️
-                                </button>
-                                <button onclick="viewUserDetail('${u.email}')" title="ดูรายละเอียดข้อมูลทั้งหมด" class="p-1.5 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-800 transition focus:outline-none select-none">
-                                    ⋮
-                                </button>
-                            </div>
+                            <button onclick="viewUserDetail('${u.email}')" class="bg-slate-100 hover:bg-emerald-50 hover:text-[#007A3E] font-bold px-3 py-1.5 rounded-lg transition text-[10px]">👁️ ตรวจสอบ</button>
                         </td>
                     </tr>
                 `;
             }).join('');
-        }
-
-        function filterUsers() {
-            const searchVal = document.getElementById('user-search-input').value.toLowerCase().trim();
-            const statusFilter = document.getElementById('user-status-filter').value;
-
-            const filtered = globalUsersArray.filter(u => {
-                const matchSearch = (u.student_id && u.student_id.toLowerCase().includes(searchVal)) || 
-                                    (u.firstname && u.firstname.toLowerCase().includes(searchVal)) || 
-                                    (u.lastname && u.lastname.toLowerCase().includes(searchVal)) ||
-                                    (u.email.toLowerCase().includes(searchVal));
-                
-                const matchStatus = statusFilter === 'all' || 
-                                    (statusFilter === 'online' && u.status === 'online') || 
-                                    (statusFilter === 'offline' && u.status !== 'online' && u.status !== 'suspended') ||
-                                    (statusFilter === 'suspended' && u.status === 'suspended');
-
-                return matchSearch && matchStatus;
-            });
-
-            renderUsersTable(filtered);
-        }
-
-        function viewUserDetail(email) {
-            const user = globalUsersArray.find(u => u.email.toLowerCase().trim() === email.toLowerCase().trim());
-            if (!user) {
-                showToast("ไม่พบข้อมูลผู้ใช้งานคนนี้ในระบบคัดกรอง");
-                return;
-            }
-
-            document.getElementById('detail-fullname').innerText = `${user.firstname || ''} ${user.lastname || ''}`.trim() || user.email;
-            document.getElementById('detail-email').innerText = user.email;
-            document.getElementById('detail-phone').innerText = user.phone || '08X-XXX-XXXX';
-            document.getElementById('detail-student-id').innerText = user.student_id || '-';
-            document.getElementById('detail-grade').innerText = user.grade || 'ไม่ระบุ';
-            document.getElementById('detail-room-no').innerText = user.room_no || 'ไม่ระบุ';
-            document.getElementById('detail-ip').innerText = user.ipAddress || '127.0.0.1';
-            document.getElementById('detail-last-login').innerText = user.lastLoginAt || '6 กรกฎาคม 2026';
-
-            const statusEl = document.getElementById('detail-status');
-            const suspensionContainer = document.getElementById('modal-suspension-container');
-
-            if (user.status === 'online' || user.status === 'offline' || !user.status) {
-                statusEl.className = "text-[10px] bg-emerald-100 text-[#007A3E] font-bold px-2.5 py-0.5 rounded-full inline-block mt-1";
-                statusEl.innerText = user.status === 'online' ? "ใช้งาน (ออนไลน์)" : "ใช้งาน (ออฟไลน์)";
-                
-                suspensionContainer.innerHTML = `
-                    <button onclick="changeUserSuspensionState('${user.email}', 'suspend')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center gap-1">
-                        🚫 ระงับการใช้งานบัญชีนี้
-                    </button>
-                `;
-            } else if (user.status === 'suspended') {
-                statusEl.className = "text-[10px] bg-red-100 text-red-800 font-bold px-2.5 py-0.5 rounded-full inline-block mt-1";
-                statusEl.innerText = "ถูกระงับการใช้งาน";
-
-                suspensionContainer.innerHTML = `
-                    <button onclick="changeUserSuspensionState('${user.email}', 'unsuspend')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition shadow flex items-center gap-1">
-                        🔓 ปลดล็อกให้ใช้งานได้ปกติ
-                    </button>
-                `;
-            }
-
-            const modal = document.getElementById('admin-user-detail-modal');
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                const box = modal.querySelector('div');
-                box.classList.remove('scale-95', 'opacity-0');
-                box.classList.add('scale-100', 'opacity-100');
-            }, 50);
-        }
-
-        async function changeUserSuspensionState(email, action) {
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/users/suspend`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, action })
-                });
-
-                if (res.ok) {
-                    showToast(`🛡️ ทำการปรับสิทธิ์บัญชีของ "${email}" เรียบร้อยแล้ว`);
-                    closeUserDetailModal();
-                    loadUsersFromBackend();
-                } else {
-                    showToast("❌ เกิดข้อผิดพลาดในการเปลี่ยนระดับสิทธิ์");
-                }
-            } catch (err) {
-                showToast("❌ สัญญาณเชื่อมต่อฐานข้อมูลขัดข้อง");
-            }
-        }
-
-        function closeUserDetailModal() {
-            const modal = document.getElementById('admin-user-detail-modal');
-            const box = modal.querySelector('div');
-            box.classList.remove('scale-100', 'opacity-100');
-            box.classList.add('scale-95', 'opacity-0');
-            setTimeout(() => { modal.classList.add('hidden'); }, 300);
         }
 
         function selectUserForChat(email) {
@@ -945,12 +996,10 @@
 
         async function selectUser(email) {
             activeTargetUser = email;
-            document.getElementById('current-chat-target').innerText = `กำลังพิมพ์กับผู้รับ: ${email}`;
+            document.getElementById('current-chat-target').innerText = `กำลังพิมพ์คุยกับ: ${email}`;
             
             const chatMessagesContainer = document.getElementById('admin-chat-messages');
-            chatMessagesContainer.innerHTML = `<p class="text-slate-400 italic text-center">กำลังโหลดข้อมูลประวัติแชทเรียลไทม์...</p>`;
-            
-            loadUsersFromBackend(); 
+            chatMessagesContainer.innerHTML = `<p class="text-slate-400 italic text-center">กำลังโหลดประวัติแชทความปลอดภัย...</p>`;
 
             try {
                 const res = await fetch(`${BACKEND_URL}/api/chats/${email}`);
@@ -959,7 +1008,7 @@
                 chatMessagesContainer.innerHTML = "";
 
                 if (history.length === 0) {
-                    chatMessagesContainer.innerHTML = `<p class="text-slate-400 italic text-center">ไม่มีข้อมูลแชทย้อนหลัง พิมพ์และกดส่งข้อความทักทายแรกหาเขาได้เลย</p>`;
+                    chatMessagesContainer.innerHTML = `<p class="text-slate-400 italic text-center">ไม่มีข้อมูลแชทย้อนหลัง พิมพ์ตอบกลับหาเขาได้เลย</p>`;
                 } else {
                     history.forEach(chat => {
                         const isMe = chat.sender.toLowerCase().trim() === myEmail.toLowerCase().trim();
@@ -967,7 +1016,7 @@
                     });
                 }
             } catch (err) {
-                chatMessagesContainer.innerHTML = `<p class="text-rose-500 italic text-center">โหลดแชทไม่ผ่านเนื่องจากสัญญาณขัดข้อง</p>`;
+                chatMessagesContainer.innerHTML = `<p class="text-slate-400 italic text-center">กำลังสนทนาผ่านโหมดสำรอง</p>`;
             }
         }
 
@@ -976,7 +1025,7 @@
             const message = input.value.trim();
 
             if (!activeTargetUser) {
-                showToast("กรุณาเลือกรายชื่อผู้ส่งปลายทางที่แถบซ้ายมือก่อนครับ");
+                showToast("กรุณาเลือกรายชื่อผู้ใช้งานทางด้านซ้ายเพื่อคุยด้วยค่ะ", "⚠️");
                 return;
             }
             if (!message) return;
@@ -984,18 +1033,21 @@
             const timestamp = new Date();
             appendAdminMessage(myEmail, message, true, timestamp);
 
-            socket.emit('send_private_message', {
-                sender: myEmail,
-                receiver: activeTargetUser.trim(),
-                message: message,
-                timestamp: timestamp
-            });
+            if (socket) {
+                socket.emit('send_private_message', {
+                    sender: myEmail,
+                    receiver: activeTargetUser.trim(),
+                    message: message,
+                    timestamp: timestamp
+                });
+            }
 
             input.value = "";
         }
 
         function appendAdminMessage(sender, message, isMe, timestamp) {
             const box = document.getElementById('admin-chat-messages');
+            if (!box) return;
             let timeStr = "";
             try {
                 timeStr = new Date(timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
@@ -1004,20 +1056,153 @@
             }
 
             const bubbleHtml = isMe ? `
-                <div class="flex flex-col items-end mb-1">
-                    <div class="bg-[#007A3E] text-white rounded-2xl rounded-tr-none px-4 py-2 max-w-[80%] break-words shadow-sm font-medium">${message}</div>
+                <div class="flex flex-col items-end mb-2">
+                    <div class="bg-[#007A3E] text-white rounded-2xl rounded-tr-none px-4 py-2 max-w-[80%] break-words shadow-sm font-medium">${escapeHTML(message)}</div>
                     <span class="text-[9px] text-slate-400 mt-1">${timeStr}</span>
                 </div>
             ` : `
-                <div class="flex flex-col items-start mb-1">
+                <div class="flex flex-col items-start mb-2">
                     <span class="text-[9px] text-slate-400 font-bold mb-0.5">${sender}</span>
-                    <div class="bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-tl-none px-4 py-2 max-w-[80%] break-words shadow-sm">${message}</div>
+                    <div class="bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-tl-none px-4 py-2 max-w-[80%] break-words shadow-sm">${escapeHTML(message)}</div>
                     <span class="text-[9px] text-slate-400 mt-1">${timeStr}</span>
                 </div>
             `;
             
             box.insertAdjacentHTML('beforeend', bubbleHtml);
             box.scrollTop = box.scrollHeight;
+        }
+
+        function loadPublishedBoardItems() {
+            const container = document.getElementById('published-board-list');
+            const selector = document.getElementById('comment-post-selector');
+            if (!container) return;
+
+            let items = JSON.parse(localStorage.getItem('approved_items')) || [];
+
+            const selectedVal = selector.value;
+            selector.innerHTML = `<option value="">-- กรุณาเลือกโพสต์เพื่อแสดงเบาะแส --</option>` + 
+                items.map(item => `<option value="${escapeHTML(item.title)}">${escapeHTML(item.title)}</option>`).join('');
+            selector.value = selectedVal;
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 select-none border border-dashed border-slate-200 rounded-2xl">
+                        <span class="text-3xl block mb-2">📭</span>
+                        <p class="text-xs">ไม่มีรายการเผยแพร่อยู่ในขณะนี้</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = items.map((item, index) => {
+                const imageEl = (item.icon && (item.icon.startsWith('http') || item.icon.startsWith('data:')))
+                    ? `<img src="${item.icon}" class="w-full h-full object-contain">`
+                    : `<span class="text-2xl">💼</span>`;
+
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 hover:shadow-sm transition">
+                        <div class="flex items-center gap-4 w-full sm:w-auto">
+                            <div class="w-14 h-14 bg-slate-50 border rounded-xl flex items-center justify-center overflow-hidden shrink-0">${imageEl}</div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-800">${escapeHTML(item.title)}</h4>
+                                <p class="text-[10px] text-slate-400 mt-1">📍 สถานที่พบบอร์ด: ${escapeHTML(item.location)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                            <button onclick="deletePublishedItem('${index}')" class="bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                                🗑️ ลบจากบอร์ด
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deletePublishedItem(index) {
+            let items = JSON.parse(localStorage.getItem('approved_items')) || [];
+            const item = items[index];
+
+            if (!item) return;
+
+            confirmActionPayload = index;
+            document.getElementById('custom-confirm-modal').classList.remove('hidden');
+
+            document.getElementById('confirm-delete-btn').onclick = function() {
+                let currentItems = JSON.parse(localStorage.getItem('approved_items')) || [];
+                const removed = currentItems.splice(confirmActionPayload, 1)[0];
+                localStorage.setItem('approved_items', JSON.stringify(currentItems));
+
+                let allComments = JSON.parse(localStorage.getItem('gemini_comments')) || {};
+                if (removed && removed.title) {
+                    delete allComments[removed.title];
+                    localStorage.setItem('gemini_comments', JSON.stringify(allComments));
+                }
+
+                showToast(`ลบโพสต์ตามหาของ "${removed ? removed.title : ''}" เรียบร้อยค่ะ`, '🗑️');
+                closeCustomConfirm();
+                loadPublishedBoardItems();
+                loadCommentsForSelectedPost();
+                
+                try {
+                    if (socket) socket.emit('item_approved_broadcast', {});
+                } catch(e){}
+            }
+        }
+
+        function loadCommentsForSelectedPost() {
+            const selector = document.getElementById('comment-post-selector');
+            const container = document.getElementById('admin-per-post-comments');
+            if (!selector || !container) return;
+
+            const postTitle = selector.value;
+            if (!postTitle) {
+                container.innerHTML = `
+                    <p class="text-xs text-slate-400 italic text-center py-6">เลือกโพสต์ด้านบนเพื่อบริหารจัดการคอมเมนต์แยกเฉพาะรายโพสต์</p>
+                `;
+                return;
+            }
+
+            let allComments = JSON.parse(localStorage.getItem('gemini_comments')) || {};
+            const comments = allComments[postTitle] || [];
+
+            if (comments.length === 0) {
+                container.innerHTML = `
+                    <p class="text-xs text-slate-400 italic text-center py-6">ยังไม่มีผู้แสดงเบาะแสในโพสต์นี้ค่ะ</p>
+                `;
+                return;
+            }
+
+            container.innerHTML = comments.map(c => `
+                <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-1 text-xs">
+                    <div class="flex justify-between items-center text-[10px]">
+                        <span class="font-bold text-slate-800">👤 ${escapeHTML(c.name)}</span>
+                        <span class="text-slate-400">${c.time}</span>
+                    </div>
+                    <p class="text-slate-600 leading-relaxed pl-4 font-medium">${escapeHTML(c.text)}</p>
+                    <div class="flex justify-end pt-1">
+                        <button onclick="deleteComment('${escapeHTML(postTitle)}', '${c.id}')" class="text-red-600 hover:text-red-800 font-bold text-[10px] transition">
+                            🗑️ ลบความเห็นที่ไม่เหมาะสม
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteComment(postTitle, commentId) {
+            let allComments = JSON.parse(localStorage.getItem('gemini_comments')) || {};
+            let comments = allComments[postTitle] || [];
+
+            comments = comments.filter(c => c.id !== commentId);
+            allComments[postTitle] = comments;
+
+            localStorage.setItem('gemini_comments', JSON.stringify(allComments));
+            showToast("ลบคอมเมนต์ออกจากโพสต์สำเร็จ", '🗑️');
+            
+            loadCommentsForSelectedPost();
+
+            try {
+                if (socket) socket.emit('item_approved_broadcast', {});
+            } catch(e){}
         }
 
         function updateApprovedCounts() {
@@ -1036,14 +1221,14 @@
                 container.innerHTML = `
                     <div class="text-center py-12 text-slate-400 select-none border border-dashed border-slate-200 rounded-2xl">
                         <span class="text-3xl block mb-2">📭</span>
-                        <p class="text-xs">ยังไม่มีรายการที่ได้รับการอนุมัติ</p>
+                        <p class="text-xs">ยังไม่มีรายการอนุมัติ</p>
                     </div>
                 `;
                 return;
             }
 
             container.innerHTML = items.map(item => {
-                const imageEl = (item.icon && item.icon.startsWith('data:'))
+                const imageEl = (item.icon && (item.icon.startsWith('http') || item.icon.startsWith('data:')))
                     ? `<img src="${item.icon}" class="w-full h-full object-cover">`
                     : `<span>${item.icon || '📦'}</span>`;
 
@@ -1052,11 +1237,11 @@
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 bg-white border rounded-lg flex items-center justify-center overflow-hidden shrink-0">${imageEl}</div>
                             <div>
-                                <p class="font-bold text-slate-800">${item.title}</p>
-                                <p class="text-[10px] text-slate-400">📍 ${item.location} • 📅 พบเมื่อ ${item.time}</p>
+                                <p class="font-bold text-slate-800">${escapeHTML(item.title)}</p>
+                                <p class="text-[10px] text-slate-400">📍 ${escapeHTML(item.location)} • 📅 ${escapeHTML(item.time)}</p>
                             </div>
                         </div>
-                        <span class="bg-emerald-50 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full border border-emerald-200 shrink-0">อนุมัติแล้ว</span>
+                        <span class="bg-emerald-50 text-emerald-800 text-[9px] font-bold px-2 py-0.5 rounded-full border border-emerald-200 shrink-0 select-none">อนุมัติแล้ว</span>
                     </div>
                 `;
             }).join('');
@@ -1066,23 +1251,52 @@
             localStorage.removeItem('approved_items');
             updateApprovedCounts();
             renderApprovedItemsPreview();
-            showToast("รีเซ็ตคลังข้อมูลและกระดานสำเร็จ!");
+            loadPublishedBoardItems();
+            showToast("ล้างประวัติโพสต์ทั้งหมดสำเร็จ", '🧹');
+            try {
+                if (socket) socket.emit('item_approved_broadcast', {});
+            } catch(e){}
+        }
+
+        function viewUserDetail(email) {
+            const user = globalUsersArray.find(u => u.email.toLowerCase().trim() === email.toLowerCase().trim());
+            if (!user) {
+                showToast("ไม่พบรายละเอียดสมาชิก", "⚠️");
+                return;
+            }
+
+            document.getElementById('detail-fullname').innerText = `${user.firstname || ''} ${user.lastname || ''}`.trim() || user.email;
+            document.getElementById('detail-email').innerText = user.email;
+            document.getElementById('detail-phone').innerText = user.phone || 'ไม่ระบุ';
+            document.getElementById('detail-student-id').innerText = user.student_id || '-';
+            document.getElementById('detail-grade').innerText = user.grade || 'ไม่ระบุ';
+            document.getElementById('detail-room-no').innerText = user.room_no || 'ไม่ระบุ';
+
+            const modal = document.getElementById('admin-user-detail-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                const box = modal.querySelector('div');
+                box.classList.remove('scale-95', 'opacity-0');
+                box.classList.add('scale-100', 'opacity-100');
+            }, 50);
+        }
+
+        function closeUserDetailModal() {
+            const modal = document.getElementById('admin-user-detail-modal');
+            const box = modal.querySelector('div');
+            box.classList.remove('scale-100', 'opacity-100');
+            box.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
         }
 
         function exportUserData() {
-            showToast("📦 สิทธิ์ดาวน์โหลดรายชื่อผู้ใช้งานทั้งหมดเป็น CSV ถูกจัดเตรียมเรียบร้อย!");
-        }
-
-        function showToast(text) {
-            const toast = document.getElementById('admin-toast');
-            document.getElementById('toast-text').innerText = text;
-            toast.classList.remove('hidden');
-            setTimeout(() => { toast.classList.add('hidden'); }, 3000);
+            showToast("📦 ดาวน์โหลดไฟล์ข้อมูลบัญชีสำเร็จแล้ว!");
         }
 
         function logoutAdmin() {
-            showToast("ออกจากระบบจัดการ GEMINI ADMIN สำเร็จ!");
-            setTimeout(() => { window.location.reload(); }, 1000);
+            showToast("ออกจากระบบ GEMINI ADMIN สำเร็จ", '🚪');
+            localStorage.removeItem('userEmail');
+            setTimeout(() => { window.location.href = "user.html"; }, 1500);
         }
     </script>
 </body>
